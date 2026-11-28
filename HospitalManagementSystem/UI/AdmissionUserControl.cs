@@ -1,23 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Drawing;
-using System.Windows.Forms;
+﻿using System.Data;
 using BusinessLogic;
+using BusinessLogic.Controllers;
 using Model;
 
 namespace UI;
 
 public sealed partial class AdmissionUserControl : UserControl
 {
-    private PatientService? _patientService;
+    private AdmissionController? _admissionController;
+    private PatientController? _patientController;
     private RoomService? _roomService;
     private LookupService? _lookupService;
-    private AdmissionService? _admissionService;
+
     private int? _selectedPatientId;
     private bool _loadingPatients;
-
-    private const string NoPatientSelectedText = "No patient selected";
+    private bool _bindingDoctors;
 
     public event EventHandler<AdmissionCreatedEventArgs>? AdmissionCreated;
 
@@ -27,96 +24,179 @@ public sealed partial class AdmissionUserControl : UserControl
         UITheme.Apply(this);
     }
 
-    public void FocusPatient(int? patientId = null)
-    {
-        if (patientId is > 0)
-        {
-            _patientSearch.Text = patientId.Value.ToString();
-            _patientSearchTimer.Stop();
-            LoadPatients(_patientSearch.Text);
-            foreach (DataGridViewRow row in _patientsGrid.Rows)
-            {
-                if (!int.TryParse(Convert.ToString(row.Cells["PatientID"].Value), out var rowPatientId) ||
-                    rowPatientId != patientId.Value) continue;
-                row.Selected = true;
-                _patientsGrid.CurrentCell = row.Cells["PatientName"];
-                break;
-            }
-        }
-        else
-        {
-            _patientSearch.Focus();
-        }
-    }
-
     private void AdmissionUserControl_Load(object? sender, EventArgs e)
     {
         try
         {
-            var connectionString = Config.GetConnectionString();
-            _patientService = new PatientService(connectionString);
-            _roomService = new RoomService(connectionString);
-            _lookupService = new LookupService(connectionString);
-            _admissionService = new AdmissionService(connectionString);
+            var cs = Config.GetConnectionString();
+            _admissionController = new AdmissionController(cs);
+            _patientController = new PatientController(cs);
+            _roomService = new RoomService(cs);
+            _lookupService = new LookupService(cs);
+
+            _admitDate.Value = DateTime.Now;
+            _compRelation.Items.Clear();
+            _compRelation.Items.AddRange(new object[]
+            {
+                "", "Spouse", "Parent", "Child", "Sibling", "Relative", "Friend", "Guardian", "Other"
+            });
+            _compRelation.SelectedIndex = 0;
+
+            LoadPatients();
             LoadRooms();
-            LoadLookupOptions(_departments, "DepartmentTypes");
-            LoadLookupOptions(_diagnoses, "DiagnosisCodes");
-            LoadPatients(string.Empty);
+            LoadLookups();
+            LoadClinicalStaff();
         }
         catch (Exception ex)
         {
-            Logger.Error("AdmissionUserControl.Load failed", ex);
-            _status.Text = "Admission options could not be loaded. Check the database connection and try again.";
+            UIHelper.HandleDatabaseError(ex, "loading admission screen");
+        }
+    }
+
+    public void FocusPatient(int? patientId)
+    {
+        _selectedPatientId = patientId;
+        if (_patientController == null) return;
+        LoadPatients();
+    }
+
+    private void LoadPatients(string? term = null)
+    {
+        if (_patientController == null) return;
+        try
+        {
+            _loadingPatients = true;
+            var dt = _patientController.GetPatients(term);
+            if (!dt.Columns.Contains("FullName"))
+            {
+                dt.Columns.Add("FullName", typeof(string));
+                foreach (DataRow r in dt.Rows)
+                    r["FullName"] = $"{r["LastName"]}, {r["FirstName"]}";
+            }
+
+            _patientsGrid.DataSource = dt;
+
+            if (_selectedPatientId.HasValue)
+            {
+                foreach (DataGridViewRow row in _patientsGrid.Rows)
+                {
+                    if (row.DataBoundItem is DataRowView drv &&
+                        Convert.ToInt32(drv["PatientID"]) == _selectedPatientId.Value)
+                    {
+                        row.Selected = true;
+                        _patientsGrid.CurrentCell = row.Cells[1];
+                        break;
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            UIHelper.HandleDatabaseError(ex, "loading patients");
+        }
+        finally
+        {
+            _loadingPatients = false;
+            UpdateSelectedPatientBanner();
         }
     }
 
     private void LoadRooms()
     {
-        var options = new List<RoomOption>();
-        var rows = _roomService!.GetAll();
-        foreach (DataRow row in rows.Rows)
+        if (_roomService == null) return;
+        var dt = _roomService.GetAll();
+        var items = new List<RoomOption>();
+        foreach (DataRow r in dt.Rows)
         {
-            int occupiedBeds = rows.Columns.Contains("OccupiedBeds") && row["OccupiedBeds"] != DBNull.Value
-                ? Convert.ToInt32(row["OccupiedBeds"]) : 0;
-            int capacity = rows.Columns.Contains("Capacity") && row["Capacity"] != DBNull.Value
-                ? Convert.ToInt32(row["Capacity"]) : 1;
-            if (occupiedBeds >= capacity ||
-                (rows.Columns.Contains("Status") &&
-                 !string.Equals(Convert.ToString(row["Status"]), "Available", StringComparison.OrdinalIgnoreCase) &&
-                 !string.Equals(Convert.ToString(row["Status"]), "Occupied", StringComparison.OrdinalIgnoreCase)))
-                continue;
-            if (rows.Columns.Contains("IsActive") &&
-                (row.IsNull("IsActive") || !Convert.ToBoolean(row["IsActive"])))
-                continue;
-
-            options.Add(new RoomOption(
-                Convert.ToString(row["RoomNo"]) ?? string.Empty,
-                Convert.ToString(row["RoomTypeName"]) ?? Convert.ToString(row["RoomType"]) ?? string.Empty,
-                Convert.ToDecimal(row["Rate"]),
-                occupiedBeds,
-                capacity));
+            var roomNo = Convert.ToString(r["RoomNo"]) ?? string.Empty;
+            var typeName = r.Table.Columns.Contains("RoomTypeName") ? Convert.ToString(r["RoomTypeName"]) : "";
+            var cap = r.Table.Columns.Contains("Capacity") ? Convert.ToInt32(r["Capacity"]) : 1;
+            var occ = r.Table.Columns.Contains("OccupiedCount") ? Convert.ToInt32(r["OccupiedCount"]) : 0;
+            items.Add(new RoomOption(roomNo, $"{roomNo} — {typeName} ({occ}/{cap} occupied)", cap));
         }
 
-        _rooms.DataSource = options;
-        _rooms.DisplayMember = nameof(RoomOption.DisplayText);
-        _rooms.ValueMember = nameof(RoomOption.RoomNo);
-        _rooms.SelectedIndex = -1;
+        _rooms.DataSource = items;
+        _rooms.DisplayMember = "Label";
+        _rooms.ValueMember = "RoomNo";
+        LoadBedsForSelectedRoom();
     }
 
-    private void LoadLookupOptions(ComboBox combo, string key)
+    private void LoadBedsForSelectedRoom()
     {
-        var options = new List<LookupOption>();
-        foreach (var item in _lookupService!.GetAll(key))
-        {
-            if (item.IsDeleted || !string.Equals(item.Status, "Active", StringComparison.OrdinalIgnoreCase))
-                continue;
-            options.Add(new LookupOption(item.Code ?? string.Empty, item.Name ?? item.Code ?? string.Empty));
-        }
+        _beds.Items.Clear();
+        if (_rooms.SelectedItem is not RoomOption selected || _admissionController == null) return;
 
-        combo.DataSource = options;
-        combo.DisplayMember = nameof(LookupOption.DisplayText);
-        combo.ValueMember = nameof(LookupOption.Code);
-        combo.SelectedIndex = -1;
+        try
+        {
+            var occupiedBeds = _admissionController.GetRoomBedOccupancy(selected.RoomNo)
+                .Select(b => b.BedNo)
+                .Where(b => !string.IsNullOrWhiteSpace(b))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 1; i <= Math.Max(1, selected.Capacity); i++)
+            {
+                var bedCode = $"Bed-{i}";
+                if (!occupiedBeds.Contains(bedCode))
+                    _beds.Items.Add(bedCode);
+            }
+
+            if (_beds.Items.Count > 0)
+                _beds.SelectedIndex = 0;
+        }
+        catch
+        {
+            _beds.Items.Add("Bed-1");
+            _beds.SelectedIndex = 0;
+        }
+    }
+
+    private void LoadLookups()
+    {
+        if (_lookupService == null) return;
+        var depts = _lookupService.GetAll("DepartmentTypes")
+            .Where(d => !d.IsDeleted && string.Equals(d.Status, "Active", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        _departments.DataSource = depts;
+        _departments.DisplayMember = "Name";
+        _departments.ValueMember = "Code";
+
+        var diags = _lookupService.GetAll("DiagnosisCodes")
+            .Where(d => !d.IsDeleted && string.Equals(d.Status, "Active", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        diags.Insert(0, new LookupItem { Code = "", Name = "(None / Free-text diagnosis)" });
+        _diagnoses.DataSource = diags;
+        _diagnoses.DisplayMember = "DisplayText";
+        _diagnoses.ValueMember = "Code";
+    }
+
+    private void LoadClinicalStaff()
+    {
+        if (_admissionController == null) return;
+        var specs = _admissionController.GetDoctorSpecialties();
+        _bindingDoctors = true;
+        _specialties.Items.Clear();
+        _specialties.Items.Add("All Specialties");
+        foreach (var s in specs)
+            _specialties.Items.Add(s);
+        _specialties.SelectedIndex = 0;
+        _bindingDoctors = false;
+
+        FilterDoctors();
+
+        var nurses = _admissionController.GetNurses();
+        nurses.Insert(0, new ClinicalStaff { UserID = 0, FullName = "(None assigned)" });
+        _nurses.DataSource = nurses;
+        _nurses.DisplayMember = "FullName";
+        _nurses.ValueMember = "UserID";
+    }
+
+    private void FilterDoctors()
+    {
+        if (_bindingDoctors || _admissionController == null) return;
+        var spec = _specialties.SelectedIndex > 0 ? _specialties.SelectedItem?.ToString() : null;
+        _doctors.DataSource = _admissionController.GetDoctors(spec);
+        _doctors.DisplayMember = "FullName";
+        _doctors.ValueMember = "UserID";
     }
 
     private void PatientSearch_TextChanged(object? sender, EventArgs e)
@@ -131,185 +211,140 @@ public sealed partial class AdmissionUserControl : UserControl
         LoadPatients(_patientSearch.Text.Trim());
     }
 
-    private void LoadPatients(string searchTerm)
-    {
-        if (_patientService == null) return;
-
-        try
-        {
-            _loadingPatients = true;
-            _selectedPatientId = null;
-            _selectedPatient.Text = NoPatientSelectedText;
-            var source = _patientService.GetPatients(searchTerm);
-
-            // Patients who are already admitted can't be admitted again, so leave them out of the list.
-            var admittedIds = _admissionService == null
-                ? new HashSet<int>()
-                : _admissionService.GetActive().AsEnumerable().Select(r => Convert.ToInt32(r["PatientID"])).ToHashSet();
-
-            var patients = new DataTable();
-            patients.Columns.Add("PatientID", typeof(int));
-            patients.Columns.Add("PatientName", typeof(string));
-            patients.Columns.Add("Age", typeof(string));
-
-            var hiddenCount = 0;
-            foreach (DataRow row in source.Rows)
-            {
-                if (admittedIds.Contains(Convert.ToInt32(row["PatientID"])))
-                {
-                    hiddenCount++;
-                    continue;
-                }
-
-                var dateOfBirth = row["DateOfBirth"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(row["DateOfBirth"]);
-                var age = dateOfBirth.HasValue ? CalculateAge(dateOfBirth.Value).ToString() : "N/A";
-                patients.Rows.Add(Convert.ToInt32(row["PatientID"]),
-                    $"{row["LastName"]}, {row["FirstName"]}", age);
-            }
-
-            _patientsGrid.DataSource = patients;
-            _patientsGrid.ClearSelection();
-            _status.Text = patients.Rows.Count > 0 ? string.Empty
-                : hiddenCount > 0 ? "The matching patients are already admitted."
-                : "No registered patients match this search.";
-        }
-        catch (Exception ex)
-        {
-            Logger.Error("AdmissionUserControl.LoadPatients failed", ex);
-            _status.Text = "Patient records could not be loaded. Check the database connection and try again.";
-        }
-        finally
-        {
-            _loadingPatients = false;
-        }
-    }
-
     private void PatientsGrid_SelectionChanged(object? sender, EventArgs e)
     {
-        if (_loadingPatients || _patientsGrid.CurrentRow?.DataBoundItem is not DataRowView row)
-            return;
-
-        _selectedPatientId = Convert.ToInt32(row["PatientID"]);
-        _selectedPatient.Text = $"#{_selectedPatientId} — {row["PatientName"]} ({row["Age"]})";
-        _errors.SetError(_patientsGrid, string.Empty);
-        _status.Text = string.Empty;
+        if (_loadingPatients) return;
+        UpdateSelectedPatientBanner();
     }
 
-    private void AdmitButton_Click(object? sender, EventArgs e)
+    private void UpdateSelectedPatientBanner()
     {
-        if (!ValidateAdmission()) return;
+        if (_chkUnknown.Checked)
+        {
+            _selectedPatientId = null;
+            _selectedPatient.Text = "Selected: Emergency / Unknown Patient (Auto-generated ID)";
+            return;
+        }
+
+        if (_patientsGrid.SelectedRows.Count > 0 && _patientsGrid.SelectedRows[0].DataBoundItem is DataRowView row)
+        {
+            _selectedPatientId = Convert.ToInt32(row["PatientID"]);
+            _selectedPatient.Text = $"Selected: #{_selectedPatientId} — {row["FullName"]}";
+        }
+        else
+        {
+            _selectedPatientId = null;
+            _selectedPatient.Text = "Selected: None";
+        }
+    }
+
+    private void ChkUnknown_CheckedChanged(object? sender, EventArgs e)
+    {
+        _patientsGrid.Enabled = !_chkUnknown.Checked;
+        _patientSearch.Enabled = !_chkUnknown.Checked;
+        UpdateSelectedPatientBanner();
+    }
+
+    private void Rooms_SelectedIndexChanged(object? sender, EventArgs e) => LoadBedsForSelectedRoom();
+
+    private void Specialties_SelectedIndexChanged(object? sender, EventArgs e) => FilterDoctors();
+
+    private void CompRelation_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        _compOther.Visible = string.Equals(_compRelation.SelectedItem?.ToString(), "Other", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void BtnAdmit_Click(object? sender, EventArgs e)
+    {
+        if (_admissionController == null || _patientController == null) return;
 
         try
         {
-            var admission = _admissionService!.Admit(
-                _selectedPatientId!.Value,
-                Convert.ToString(_rooms.SelectedValue),
-                Convert.ToString(_departments.SelectedValue),
-                Convert.ToString(_diagnoses.SelectedValue),
-                _physician.Text,
-                _reason.Text,
-                _admitDate.Value);
+            int patientId;
+            if (_chkUnknown.Checked)
+            {
+                patientId = _patientController.Create(new Patient { IsUnknownPatient = true });
+            }
+            else
+            {
+                if (!_selectedPatientId.HasValue || _selectedPatientId.Value <= 0)
+                {
+                    UIHelper.ShowWarning("Select a patient from the list or check Emergency / Unknown Patient.", "Patient Required");
+                    return;
+                }
+                patientId = _selectedPatientId.Value;
+            }
 
-            MessageBox.Show(this, $"Admission {admission.AdmissionNo} was created successfully.",
-                "Admission saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            var admissionId = admission.AdmissionID;
-            var admissionNo = admission.AdmissionNo ?? string.Empty;
-            ClearForm();
-            AdmissionCreated?.Invoke(this, new AdmissionCreatedEventArgs(admissionId, admissionNo));
-        }
-        catch (ValidationException ex)
-        {
-            _status.Text = ex.Message;
-            SetValidationError(ex.Field, ex.Message);
+            if (_rooms.SelectedItem is not RoomOption selectedRoom)
+            {
+                UIHelper.ShowWarning("Select an available room.", "Room Required");
+                return;
+            }
+
+            if (_doctors.SelectedItem is not ClinicalStaff doctor)
+            {
+                UIHelper.ShowWarning("Select an attending doctor.", "Doctor Required");
+                return;
+            }
+
+            var nurse = _nurses.SelectedItem as ClinicalStaff;
+            var diagCode = _diagnoses.SelectedValue?.ToString();
+
+            var request = new Admission
+            {
+                PatientID = patientId,
+                RoomNo = selectedRoom.RoomNo,
+                BedNo = _beds.SelectedItem?.ToString(),
+                DepartmentCode = _departments.SelectedValue?.ToString(),
+                DiagnosisCode = string.IsNullOrWhiteSpace(diagCode) ? null : diagCode,
+                Symptoms = _symptoms.Text,
+                Diagnosis = _diagnosisText.Text,
+                DoctorUserID = doctor.UserID,
+                AttendingPhysician = doctor.FullName,
+                DoctorSpecialty = doctor.Specialty ?? (_specialties.SelectedIndex > 0 ? _specialties.SelectedItem?.ToString() : null),
+                NurseUserID = nurse is { UserID: > 0 } ? nurse.UserID : null,
+                AppointedNurse = nurse is { UserID: > 0 } ? nurse.FullName : null,
+                CompanionName = _compName.Text,
+                CompanionRelation = _compRelation.SelectedItem?.ToString(),
+                CompanionRelationOther = _compOther.Text,
+                CompanionContact = _compContact.Text,
+                Reason = _reason.Text,
+                AdmitDate = _admitDate.Value
+            };
+
+            var saved = _admissionController.Admit(request);
+            _status.Text = $"Admitted successfully: {saved.AdmissionNo} ({saved.PatientName})";
+            UIHelper.ShowInfo($"Patient admitted under {saved.AdmissionNo}.", "Admission Confirmed");
+
+            ResetInputs();
+            LoadRooms();
+            LoadPatients();
+            AdmissionCreated?.Invoke(this, new AdmissionCreatedEventArgs(saved.AdmissionID, saved.AdmissionNo ?? string.Empty));
         }
         catch (Exception ex)
         {
-            Logger.Error("AdmissionUserControl.Admit failed", ex);
-            _status.Text = "The admission could not be saved. Check the details and try again.";
+            UIHelper.ShowServiceError(this, ex, "admitting patient");
         }
     }
 
-    private void ClearButton_Click(object? sender, EventArgs e)
+    private void BtnClear_Click(object? sender, EventArgs e) => ResetInputs();
+
+    private void ResetInputs()
     {
-        ClearForm();
-    }
-
-    private bool ValidateAdmission()
-    {
-        _errors.Clear();
-        var valid = true;
-
-        void Reject(Control control, string message)
-        {
-            _errors.SetError(control, message);
-            valid = false;
-        }
-
-        if (_selectedPatientId is null) Reject(_patientsGrid, "Select a registered patient.");
-        if (_rooms.SelectedValue is not string) Reject(_rooms, "Select an available room.");
-        if (_departments.SelectedValue is not string) Reject(_departments, "Select a department.");
-        if (_diagnoses.SelectedValue is not string) Reject(_diagnoses, "Select a diagnosis.");
-        if (string.IsNullOrWhiteSpace(_physician.Text)) Reject(_physician, "Enter the attending physician.");
-        if (_admitDate.Value > DateTime.Now.AddMinutes(5)) Reject(_admitDate, "The admit date cannot be in the future.");
-
-        _status.Text = valid ? string.Empty : "Complete the required fields marked with an error.";
-        return valid;
-    }
-
-    private void SetValidationError(string? field, string message)
-    {
-        Control? control = field?.ToLowerInvariant() switch
-        {
-            "patient" => _patientsGrid,
-            "room" => _rooms,
-            "department" => _departments,
-            "diagnosis" => _diagnoses,
-            "attending physician" => _physician,
-            "admit date" => _admitDate,
-            _ => null
-        };
-        if (control != null)
-            _errors.SetError(control, message);
-    }
-
-    private void ClearForm()
-    {
-        _errors.Clear();
-        _patientSearchTimer.Stop();
-        _patientSearch.Clear();
-        _patientsGrid.ClearSelection();
-        _selectedPatientId = null;
-        _selectedPatient.Text = NoPatientSelectedText;
-        _rooms.SelectedIndex = -1;
-        _departments.SelectedIndex = -1;
-        _diagnoses.SelectedIndex = -1;
-        _physician.Clear();
+        _chkUnknown.Checked = false;
+        _symptoms.Clear();
+        _diagnosisText.Clear();
+        _compName.Clear();
+        _compContact.Clear();
+        _compOther.Clear();
         _reason.Clear();
         _admitDate.Value = DateTime.Now;
-        _status.Text = string.Empty;
-        LoadPatients(string.Empty);
+        if (_compRelation.Items.Count > 0) _compRelation.SelectedIndex = 0;
     }
 
-    private static int CalculateAge(DateTime dateOfBirth)
-    {
-        var today = DateTime.Today;
-        var age = today.Year - dateOfBirth.Year;
-        if (dateOfBirth.Date > today.AddYears(-age)) age--;
-        return age;
-    }
-
-    private sealed record RoomOption(string RoomNo, string RoomTypeName, decimal Rate, int OccupiedBeds, int Capacity)
-    {
-        public string DisplayText => $"{RoomNo} — {RoomTypeName} — {OccupiedBeds}/{Capacity} occupied, {Capacity - OccupiedBeds} beds free — ₱{Rate:#,##0.00}";
-    }
-
-    private sealed record LookupOption(string Code, string Name)
-    {
-        public string DisplayText => $"{Name} ({Code})";
-    }
+    private sealed record RoomOption(string RoomNo, string Label, int Capacity);
 }
 
-/// <summary>Says a patient was just admitted.</summary>
 public sealed class AdmissionCreatedEventArgs(int admissionId, string admissionNo) : EventArgs
 {
     public int AdmissionId { get; } = admissionId;

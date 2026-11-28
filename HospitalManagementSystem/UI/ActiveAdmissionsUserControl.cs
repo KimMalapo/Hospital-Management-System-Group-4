@@ -2,12 +2,13 @@
 using System.Data;
 using System.Windows.Forms;
 using BusinessLogic;
+using BusinessLogic.Controllers;
 
 namespace UI;
 
 public sealed partial class ActiveAdmissionsUserControl : UserControl
 {
-    private AdmissionService? _admissionService;
+    private AdmissionController? _admissionController;
 
     private const string LoadFailedText = "Admissions could not be loaded. Check the database connection and try again.";
 
@@ -16,22 +17,78 @@ public sealed partial class ActiveAdmissionsUserControl : UserControl
     public ActiveAdmissionsUserControl()
     {
         InitializeComponent();
+        EnsureExtendedColumns();
         UITheme.Apply(this);
         if (_status.Items.Count > 0)
             _status.SelectedIndex = 0;
     }
 
+    private void EnsureExtendedColumns()
+    {
+        var btnStyle = new DataGridViewCellStyle
+        {
+            Alignment = DataGridViewContentAlignment.MiddleCenter,
+            BackColor = Color.FromArgb(239, 246, 255),
+            ForeColor = Color.FromArgb(37, 99, 235),
+            SelectionBackColor = Color.FromArgb(219, 234, 254),
+            SelectionForeColor = Color.FromArgb(30, 64, 175)
+        };
+
+        if (!_admissionsGrid.Columns.Contains("BedNo") && _admissionsGrid.Columns.Contains("colRoomNo"))
+        {
+            var bedCol = new DataGridViewTextBoxColumn
+            {
+                Name = "colBedNo",
+                HeaderText = "Bed",
+                DataPropertyName = "BedNo",
+                FillWeight = 45F,
+                ReadOnly = true
+            };
+            _admissionsGrid.Columns.Insert(_admissionsGrid.Columns["colRoomNo"]!.Index + 1, bedCol);
+        }
+
+        if (!_admissionsGrid.Columns.Contains("TransferRoom"))
+        {
+            _admissionsGrid.Columns.Add(new DataGridViewButtonColumn
+            {
+                Name = "TransferRoom",
+                HeaderText = "",
+                Text = "Transfer",
+                UseColumnTextForButtonValue = true,
+                FlatStyle = FlatStyle.Flat,
+                DefaultCellStyle = btnStyle,
+                FillWeight = 60F,
+                ReadOnly = true
+            });
+        }
+
+        if (!_admissionsGrid.Columns.Contains("MedCert"))
+        {
+            _admissionsGrid.Columns.Add(new DataGridViewButtonColumn
+            {
+                Name = "MedCert",
+                HeaderText = "",
+                Text = "Med Cert",
+                UseColumnTextForButtonValue = true,
+                FlatStyle = FlatStyle.Flat,
+                DefaultCellStyle = btnStyle,
+                FillWeight = 60F,
+                ReadOnly = true
+            });
+        }
+    }
+
     public void RefreshAdmissions()
     {
-        if (_admissionService == null) return;
+        if (_admissionController == null) return;
 
         try
         {
             var term = _search.Text.Trim();
             var statusFilter = _status.SelectedItem?.ToString() ?? "Admitted";
             var rows = string.IsNullOrEmpty(term) && statusFilter == "Admitted"
-                ? _admissionService.GetActive()
-                : _admissionService.Search(term);
+                ? _admissionController.GetActive()
+                : _admissionController.Search(term);
             var filtered = rows.Clone();
 
             foreach (DataRow row in rows.Rows)
@@ -65,7 +122,7 @@ public sealed partial class ActiveAdmissionsUserControl : UserControl
     {
         try
         {
-            _admissionService = new AdmissionService(Config.GetConnectionString());
+            _admissionController = new AdmissionController(Config.GetConnectionString());
             RefreshAdmissions();
         }
         catch (Exception ex)
@@ -73,7 +130,7 @@ public sealed partial class ActiveAdmissionsUserControl : UserControl
             Logger.Error("ActiveAdmissionsUserControl.Load failed", ex);
             _admissionsGrid.Visible = false;
             _emptyStatePanel.Visible = true;
-            _emptyState.Text = "Admissions could not be loaded. Check the database connection and try again.";
+            _emptyState.Text = LoadFailedText;
         }
     }
 
@@ -96,7 +153,29 @@ public sealed partial class ActiveAdmissionsUserControl : UserControl
         if (e.RowIndex < 0 || _admissionsGrid.Rows[e.RowIndex].DataBoundItem is not DataRowView row)
             return;
 
-        var action = _admissionsGrid.Columns[e.ColumnIndex].Name switch
+        var admissionId = Convert.ToInt32(row["AdmissionID"]);
+        var admissionNo = Convert.ToString(row["AdmissionNo"]) ?? string.Empty;
+        var status = Convert.ToString(row["Status"]) ?? string.Empty;
+        var colName = _admissionsGrid.Columns[e.ColumnIndex].Name;
+
+        if (colName == "TransferRoom")
+        {
+            if (!string.Equals(status, "Admitted", StringComparison.OrdinalIgnoreCase))
+            {
+                UIHelper.ShowWarning("Only active admissions can be transferred.", "Transfer");
+                return;
+            }
+            using var dlg = new RoomTransferForm(admissionId);
+            if (dlg.ShowDialog(FindForm()) == DialogResult.OK)
+                RefreshAdmissions();
+            return;
+        }
+
+        if (colName == "MedCert")
+        {
+        }
+
+        var action = colName switch
         {
             "AddCharges" => ActiveAdmissionAction.AddCharges,
             "ViewBill" => ActiveAdmissionAction.ViewBill,
@@ -106,13 +185,12 @@ public sealed partial class ActiveAdmissionsUserControl : UserControl
         if (action is null) return;
 
         ActionRequested?.Invoke(this, new ActiveAdmissionActionEventArgs(
-            Convert.ToInt32(row["AdmissionID"]),
-            Convert.ToString(row["AdmissionNo"]) ?? string.Empty,
+            admissionId,
+            admissionNo,
             action.Value));
     }
 }
 
-/// <summary>The buttons on each row of the list.</summary>
 public enum ActiveAdmissionAction
 {
     AddCharges,
@@ -120,7 +198,6 @@ public enum ActiveAdmissionAction
     Discharge
 }
 
-/// <summary>Which button was clicked, and for which admission.</summary>
 public sealed class ActiveAdmissionActionEventArgs(int admissionId, string admissionNo, ActiveAdmissionAction action) : EventArgs
 {
     public int AdmissionId { get; } = admissionId;

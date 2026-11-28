@@ -21,4 +21,14 @@ public static class RowReader
     public static DateTime? Date(DataRow r, string c) => Has(r, c) ? Convert.ToDateTime(r[c]) : null;
 
     public static bool Bool(DataRow r, string c) => Has(r, c) && Convert.ToBoolean(r[c]);
+
+    internal static int? NullableInt(DataRow r, string v)
+    {
+        throw new NotImplementedException();
+    }
+
+    internal static decimal Decimal(DataRow r, string v)
+    {
+        throw new NotImplementedException();
+    }
 }

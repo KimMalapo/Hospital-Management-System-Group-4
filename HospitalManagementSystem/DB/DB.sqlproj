@@ -102,6 +102,19 @@
     <Build Include="StoredProcedure\usp_tblBills.sql" />
     <Build Include="StoredProcedure\usp_tblPayments.sql" />
     <Build Include="StoredProcedure\usp_reports.sql" />
+    <Build Include="Table\tblRoomTransfers.sql" />
+    <Build Include="Table\tblDischargeAgreements.sql" />
+    <Build Include="Table\tblMedicalCertificates.sql" />
+    <Build Include="StoredProcedure\usp_tblUsers_GetClinicalStaff.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_TransferRoom.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_GetActive.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_GetById.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_GetByPatient.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_Search.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_Discharge.sql" />
+    <Build Include="StoredProcedure\usp_tblRoomTransfers_GetByAdmission.sql" />
+    <Build Include="StoredProcedure\usp_tblDischargeAgreements_Create.sql" />
+    <Build Include="StoredProcedure\usp_tblMedicalCertificates_Create.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Script.PostDeployment.sql" />
