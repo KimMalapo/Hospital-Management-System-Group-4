@@ -1,473 +1,501 @@
-﻿namespace UI
+﻿namespace UI;
+
+partial class AdmissionUserControl
 {
-    partial class AdmissionUserControl
+    private System.ComponentModel.IContainer? components = null;
+
+    private System.Windows.Forms.Panel pnlMainHandler = null!;
+    private System.Windows.Forms.Label lblTitle = null!;
+    private System.Windows.Forms.Label lblSubtitle = null!;
+    private System.Windows.Forms.GroupBox grpPatient = null!;
+    private System.Windows.Forms.CheckBox _chkUnknown = null!;
+    private System.Windows.Forms.Label lblSearchPatient = null!;
+    private System.Windows.Forms.TextBox _patientSearch = null!;
+    private System.Windows.Forms.DataGridView _patientsGrid = null!;
+    private System.Windows.Forms.DataGridViewTextBoxColumn colPatId = null!;
+    private System.Windows.Forms.DataGridViewTextBoxColumn colPatName = null!;
+    private System.Windows.Forms.DataGridViewTextBoxColumn colPatGender = null!;
+    private System.Windows.Forms.DataGridViewTextBoxColumn colPatContact = null!;
+    private System.Windows.Forms.Label _selectedPatient = null!;
+    private System.Windows.Forms.GroupBox grpDetails = null!;
+    private System.Windows.Forms.Label lblRoom = null!;
+    private System.Windows.Forms.ComboBox _rooms = null!;
+    private System.Windows.Forms.Label lblBed = null!;
+    private System.Windows.Forms.ComboBox _beds = null!;
+    private System.Windows.Forms.Label lblDepartment = null!;
+    private System.Windows.Forms.ComboBox _departments = null!;
+    private System.Windows.Forms.Label lblAdmitDate = null!;
+    private System.Windows.Forms.DateTimePicker _admitDate = null!;
+    private System.Windows.Forms.Label lblSpecialty = null!;
+    private System.Windows.Forms.ComboBox _specialties = null!;
+    private System.Windows.Forms.Label lblDoctor = null!;
+    private System.Windows.Forms.ComboBox _doctors = null!;
+    private System.Windows.Forms.Label lblNurse = null!;
+    private System.Windows.Forms.ComboBox _nurses = null!;
+    private System.Windows.Forms.Label lblDiagCode = null!;
+    private System.Windows.Forms.ComboBox _diagnoses = null!;
+    private System.Windows.Forms.Label lblSymptoms = null!;
+    private System.Windows.Forms.TextBox _symptoms = null!;
+    private System.Windows.Forms.Label lblDiagnosis = null!;
+    private System.Windows.Forms.TextBox _diagnosisText = null!;
+    private System.Windows.Forms.GroupBox grpCompanion = null!;
+    private System.Windows.Forms.Label lblCompName = null!;
+    private System.Windows.Forms.TextBox _compName = null!;
+    private System.Windows.Forms.Label lblCompContact = null!;
+    private System.Windows.Forms.TextBox _compContact = null!;
+    private System.Windows.Forms.Label lblCompRel = null!;
+    private System.Windows.Forms.ComboBox _compRelation = null!;
+    private System.Windows.Forms.TextBox _compOther = null!;
+    private System.Windows.Forms.Label lblReason = null!;
+    private System.Windows.Forms.TextBox _reason = null!;
+    private System.Windows.Forms.Label _status = null!;
+    private System.Windows.Forms.Button btnAdmit = null!;
+    private System.Windows.Forms.Button btnClear = null!;
+    private System.Windows.Forms.Timer _patientSearchTimer = null!;
+
+    protected override void Dispose(bool disposing)
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
-        private System.ComponentModel.IContainer components = null;
+        if (disposing && (components != null))
+            components.Dispose();
+        base.Dispose(disposing);
+    }
 
-        private System.Windows.Forms.Panel pnlMainHandler;
-        private System.Windows.Forms.Label lblTitle;
-        private System.Windows.Forms.Label lblSubtitle;
-        private System.Windows.Forms.GroupBox grpPatient;
-        private System.Windows.Forms.Label lblPatientSearchCaption;
-        private System.Windows.Forms.TextBox _patientSearch;
-        private System.Windows.Forms.DataGridView _patientsGrid;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colPatientId;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colPatientName;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colAge;
-        private System.Windows.Forms.Label _selectedPatient;
-        private System.Windows.Forms.GroupBox grpDetails;
-        private System.Windows.Forms.Label lblRoomCaption;
-        private System.Windows.Forms.ComboBox _rooms;
-        private System.Windows.Forms.Label lblDepartmentCaption;
-        private System.Windows.Forms.ComboBox _departments;
-        private System.Windows.Forms.Label lblDiagnosisCaption;
-        private System.Windows.Forms.ComboBox _diagnoses;
-        private System.Windows.Forms.Label lblPhysicianCaption;
-        private System.Windows.Forms.TextBox _physician;
-        private System.Windows.Forms.Label lblReasonCaption;
-        private System.Windows.Forms.TextBox _reason;
-        private System.Windows.Forms.Label lblAdmitDateCaption;
-        private System.Windows.Forms.DateTimePicker _admitDate;
-        private System.Windows.Forms.Label _status;
-        private System.Windows.Forms.Button btnClear;
-        private System.Windows.Forms.Button btnAdmit;
-        private System.Windows.Forms.ErrorProvider _errors;
-        private System.Windows.Forms.Timer _patientSearchTimer;
+    private void InitializeComponent()
+    {
+        components = new System.ComponentModel.Container();
+        pnlMainHandler = new System.Windows.Forms.Panel();
+        lblTitle = new System.Windows.Forms.Label();
+        lblSubtitle = new System.Windows.Forms.Label();
+        grpPatient = new System.Windows.Forms.GroupBox();
+        _chkUnknown = new System.Windows.Forms.CheckBox();
+        lblSearchPatient = new System.Windows.Forms.Label();
+        _patientSearch = new System.Windows.Forms.TextBox();
+        _patientsGrid = new System.Windows.Forms.DataGridView();
+        colPatId = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        colPatName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        colPatGender = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        colPatContact = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        _selectedPatient = new System.Windows.Forms.Label();
+        grpDetails = new System.Windows.Forms.GroupBox();
+        lblRoom = new System.Windows.Forms.Label();
+        _rooms = new System.Windows.Forms.ComboBox();
+        lblBed = new System.Windows.Forms.Label();
+        _beds = new System.Windows.Forms.ComboBox();
+        lblDepartment = new System.Windows.Forms.Label();
+        _departments = new System.Windows.Forms.ComboBox();
+        lblAdmitDate = new System.Windows.Forms.Label();
+        _admitDate = new System.Windows.Forms.DateTimePicker();
+        lblSpecialty = new System.Windows.Forms.Label();
+        _specialties = new System.Windows.Forms.ComboBox();
+        lblDoctor = new System.Windows.Forms.Label();
+        _doctors = new System.Windows.Forms.ComboBox();
+        lblNurse = new System.Windows.Forms.Label();
+        _nurses = new System.Windows.Forms.ComboBox();
+        lblDiagCode = new System.Windows.Forms.Label();
+        _diagnoses = new System.Windows.Forms.ComboBox();
+        lblSymptoms = new System.Windows.Forms.Label();
+        _symptoms = new System.Windows.Forms.TextBox();
+        lblDiagnosis = new System.Windows.Forms.Label();
+        _diagnosisText = new System.Windows.Forms.TextBox();
+        grpCompanion = new System.Windows.Forms.GroupBox();
+        lblCompName = new System.Windows.Forms.Label();
+        _compName = new System.Windows.Forms.TextBox();
+        lblCompContact = new System.Windows.Forms.Label();
+        _compContact = new System.Windows.Forms.TextBox();
+        lblCompRel = new System.Windows.Forms.Label();
+        _compRelation = new System.Windows.Forms.ComboBox();
+        _compOther = new System.Windows.Forms.TextBox();
+        lblReason = new System.Windows.Forms.Label();
+        _reason = new System.Windows.Forms.TextBox();
+        _status = new System.Windows.Forms.Label();
+        btnAdmit = new System.Windows.Forms.Button();
+        btnClear = new System.Windows.Forms.Button();
+        _patientSearchTimer = new System.Windows.Forms.Timer(components);
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
-            base.Dispose(disposing);
-        }
+        pnlMainHandler.SuspendLayout();
+        grpPatient.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)_patientsGrid).BeginInit();
+        grpDetails.SuspendLayout();
+        grpCompanion.SuspendLayout();
+        SuspendLayout();
 
-        #region Component Designer generated code
+        // pnlMainHandler
+        pnlMainHandler.BackColor = System.Drawing.SystemColors.ControlLight;
+        pnlMainHandler.Controls.Add(lblTitle);
+        pnlMainHandler.Controls.Add(lblSubtitle);
+        pnlMainHandler.Controls.Add(grpPatient);
+        pnlMainHandler.Controls.Add(grpDetails);
+        pnlMainHandler.Controls.Add(btnAdmit);
+        pnlMainHandler.Controls.Add(btnClear);
+        pnlMainHandler.Location = new System.Drawing.Point(1, 2);
+        pnlMainHandler.Name = "pnlMainHandler";
+        pnlMainHandler.Size = new System.Drawing.Size(1490, 970);
+        pnlMainHandler.TabIndex = 0;
 
-        /// <summary> 
-        /// Required method for Designer support - do not modify 
-        /// the contents of this method with the code editor.
-        /// </summary>
-        private void InitializeComponent()
-        {
-            components = new System.ComponentModel.Container();
-            pnlMainHandler = new System.Windows.Forms.Panel();
-            lblTitle = new System.Windows.Forms.Label();
-            lblSubtitle = new System.Windows.Forms.Label();
-            grpPatient = new System.Windows.Forms.GroupBox();
-            lblPatientSearchCaption = new System.Windows.Forms.Label();
-            _patientSearch = new System.Windows.Forms.TextBox();
-            _patientsGrid = new System.Windows.Forms.DataGridView();
-            colPatientId = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            colPatientName = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            colAge = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            _selectedPatient = new System.Windows.Forms.Label();
-            grpDetails = new System.Windows.Forms.GroupBox();
-            lblRoomCaption = new System.Windows.Forms.Label();
-            _rooms = new System.Windows.Forms.ComboBox();
-            lblDepartmentCaption = new System.Windows.Forms.Label();
-            _departments = new System.Windows.Forms.ComboBox();
-            lblDiagnosisCaption = new System.Windows.Forms.Label();
-            _diagnoses = new System.Windows.Forms.ComboBox();
-            lblPhysicianCaption = new System.Windows.Forms.Label();
-            _physician = new System.Windows.Forms.TextBox();
-            lblReasonCaption = new System.Windows.Forms.Label();
-            _reason = new System.Windows.Forms.TextBox();
-            lblAdmitDateCaption = new System.Windows.Forms.Label();
-            _admitDate = new System.Windows.Forms.DateTimePicker();
-            _status = new System.Windows.Forms.Label();
-            btnClear = new System.Windows.Forms.Button();
-            btnAdmit = new System.Windows.Forms.Button();
-            _errors = new System.Windows.Forms.ErrorProvider(components);
-            _patientSearchTimer = new System.Windows.Forms.Timer(components);
+        // lblTitle
+        lblTitle.AutoSize = true;
+        lblTitle.Font = new System.Drawing.Font("Yu Gothic", 24F, System.Drawing.FontStyle.Bold);
+        lblTitle.Location = new System.Drawing.Point(35, 20);
+        lblTitle.Name = "lblTitle";
+        lblTitle.Size = new System.Drawing.Size(260, 42);
+        lblTitle.Text = "Admit Patient";
 
-            pnlMainHandler.SuspendLayout();
-            grpPatient.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)_patientsGrid).BeginInit();
-            grpDetails.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)_errors).BeginInit();
-            SuspendLayout();
+        // lblSubtitle
+        lblSubtitle.AutoSize = true;
+        lblSubtitle.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+        lblSubtitle.Location = new System.Drawing.Point(38, 66);
+        lblSubtitle.Name = "lblSubtitle";
+        lblSubtitle.Size = new System.Drawing.Size(600, 19);
+        lblSubtitle.Text = "Select a registered patient (or quick-register an emergency patient), assign room/bed, and record clinical details.";
 
-            // 
-            // pnlMainHandler
-            // 
-            pnlMainHandler.BackColor = System.Drawing.SystemColors.ControlLight;
-            pnlMainHandler.Controls.Add(lblTitle);
-            pnlMainHandler.Controls.Add(lblSubtitle);
-            pnlMainHandler.Controls.Add(grpPatient);
-            pnlMainHandler.Controls.Add(grpDetails);
-            pnlMainHandler.Location = new System.Drawing.Point(1, 2);
-            pnlMainHandler.Name = "pnlMainHandler";
-            pnlMainHandler.Size = new System.Drawing.Size(1490, 970);
-            pnlMainHandler.TabIndex = 0;
+        // grpPatient (Left Card)
+        grpPatient.BackColor = System.Drawing.Color.WhiteSmoke;
+        grpPatient.Controls.Add(_chkUnknown);
+        grpPatient.Controls.Add(lblSearchPatient);
+        grpPatient.Controls.Add(_patientSearch);
+        grpPatient.Controls.Add(_patientsGrid);
+        grpPatient.Controls.Add(_selectedPatient);
+        grpPatient.Font = new System.Drawing.Font("Yu Gothic Medium", 12F, System.Drawing.FontStyle.Bold);
+        grpPatient.Location = new System.Drawing.Point(35, 100);
+        grpPatient.Name = "grpPatient";
+        grpPatient.Size = new System.Drawing.Size(510, 760);
+        grpPatient.TabStop = false;
+        grpPatient.Text = "Step 1: Select Patient";
 
-            // 
-            // lblTitle
-            // 
-            lblTitle.AutoSize = true;
-            lblTitle.Font = new System.Drawing.Font("Yu Gothic", 24F, System.Drawing.FontStyle.Bold);
-            lblTitle.Location = new System.Drawing.Point(35, 20);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new System.Drawing.Size(270, 42);
-            lblTitle.TabIndex = 0;
-            lblTitle.Text = "Admit a Patient";
+        _chkUnknown.AutoSize = true;
+        _chkUnknown.Font = new System.Drawing.Font("Yu Gothic Medium", 10.5F, System.Drawing.FontStyle.Bold);
+        _chkUnknown.ForeColor = System.Drawing.Color.FromArgb(180, 83, 9);
+        _chkUnknown.Location = new System.Drawing.Point(20, 38);
+        _chkUnknown.Name = "_chkUnknown";
+        _chkUnknown.Text = "Emergency / Unknown Patient (Auto-register)";
+        _chkUnknown.CheckedChanged += ChkUnknown_CheckedChanged;
 
-            // 
-            // lblSubtitle
-            // 
-            lblSubtitle.AutoSize = true;
-            lblSubtitle.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
-            lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblSubtitle.Location = new System.Drawing.Point(38, 66);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new System.Drawing.Size(530, 19);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Choose a registered patient, assign a room, and record the admission details.";
+        lblSearchPatient.AutoSize = true;
+        lblSearchPatient.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblSearchPatient.Location = new System.Drawing.Point(20, 74);
+        lblSearchPatient.Name = "lblSearchPatient";
+        lblSearchPatient.Text = "Search Patient:";
 
-            // 
-            // grpPatient
-            // 
-            grpPatient.BackColor = System.Drawing.Color.WhiteSmoke;
-            grpPatient.Controls.Add(lblPatientSearchCaption);
-            grpPatient.Controls.Add(_patientSearch);
-            grpPatient.Controls.Add(_patientsGrid);
-            grpPatient.Controls.Add(_selectedPatient);
-            grpPatient.Font = new System.Drawing.Font("Yu Gothic Medium", 12F, System.Drawing.FontStyle.Bold);
-            grpPatient.Location = new System.Drawing.Point(35, 100);
-            grpPatient.Name = "grpPatient";
-            grpPatient.Size = new System.Drawing.Size(640, 825);
-            grpPatient.TabIndex = 2;
-            grpPatient.TabStop = false;
-            grpPatient.Text = "01. Select Patient";
+        _patientSearch.Font = new System.Drawing.Font("Yu Gothic", 11F);
+        _patientSearch.Location = new System.Drawing.Point(20, 98);
+        _patientSearch.Name = "_patientSearch";
+        _patientSearch.PlaceholderText = "Type name, contact number, or Patient ID...";
+        _patientSearch.Size = new System.Drawing.Size(470, 31);
+        _patientSearch.TextChanged += PatientSearch_TextChanged;
 
-            // 
-            // lblPatientSearchCaption
-            // 
-            lblPatientSearchCaption.AutoSize = true;
-            lblPatientSearchCaption.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            lblPatientSearchCaption.Location = new System.Drawing.Point(25, 42);
-            lblPatientSearchCaption.Name = "lblPatientSearchCaption";
-            lblPatientSearchCaption.Size = new System.Drawing.Size(120, 20);
-            lblPatientSearchCaption.TabIndex = 0;
-            lblPatientSearchCaption.Text = "Patient Search:";
+        _patientsGrid.AllowUserToAddRows = false;
+        _patientsGrid.AllowUserToDeleteRows = false;
+        _patientsGrid.AutoGenerateColumns = false;
+        _patientsGrid.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+        _patientsGrid.BackgroundColor = System.Drawing.Color.White;
+        _patientsGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        _patientsGrid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { colPatId, colPatName, colPatGender, colPatContact });
+        _patientsGrid.Location = new System.Drawing.Point(20, 140);
+        _patientsGrid.MultiSelect = false;
+        _patientsGrid.Name = "_patientsGrid";
+        _patientsGrid.ReadOnly = true;
+        _patientsGrid.RowHeadersVisible = false;
+        _patientsGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+        _patientsGrid.Size = new System.Drawing.Size(470, 545);
+        _patientsGrid.SelectionChanged += PatientsGrid_SelectionChanged;
 
-            // 
-            // _patientSearch
-            // 
-            _patientSearch.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            _patientSearch.Location = new System.Drawing.Point(25, 70);
-            _patientSearch.Name = "_patientSearch";
-            _patientSearch.PlaceholderText = "Enter patient ID or name";
-            _patientSearch.Size = new System.Drawing.Size(590, 31);
-            _patientSearch.TabIndex = 1;
-            _patientSearch.TextChanged += PatientSearch_TextChanged;
+        colPatId.DataPropertyName = "PatientID";
+        colPatId.FillWeight = 20F;
+        colPatId.HeaderText = "ID";
+        colPatId.Name = "PatientID";
 
-            // 
-            // _patientsGrid
-            // 
-            _patientsGrid.AllowUserToAddRows = false;
-            _patientsGrid.AllowUserToDeleteRows = false;
-            _patientsGrid.AllowUserToResizeRows = false;
-            _patientsGrid.AutoGenerateColumns = false;
-            _patientsGrid.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            _patientsGrid.BackgroundColor = System.Drawing.Color.White;
-            _patientsGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            _patientsGrid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[]
-            {
-                colPatientId,
-                colPatientName,
-                colAge
-            });
-            _patientsGrid.Location = new System.Drawing.Point(25, 118);
-            _patientsGrid.MultiSelect = false;
-            _patientsGrid.Name = "_patientsGrid";
-            _patientsGrid.ReadOnly = true;
-            _patientsGrid.RowHeadersVisible = false;
-            _patientsGrid.RowTemplate.Height = 36;
-            _patientsGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            _patientsGrid.Size = new System.Drawing.Size(590, 625);
-            _patientsGrid.TabIndex = 2;
-            _patientsGrid.SelectionChanged += PatientsGrid_SelectionChanged;
+        colPatName.DataPropertyName = "FullName";
+        colPatName.FillWeight = 45F;
+        colPatName.HeaderText = "Patient Name";
+        colPatName.Name = "FullName";
 
-            // 
-            // colPatientId
-            // 
-            colPatientId.DataPropertyName = "PatientID";
-            colPatientId.FillWeight = 22F;
-            colPatientId.HeaderText = "Patient ID";
-            colPatientId.Name = "PatientID";
-            colPatientId.ReadOnly = true;
+        colPatGender.DataPropertyName = "Gender";
+        colPatGender.FillWeight = 20F;
+        colPatGender.HeaderText = "Gender";
+        colPatGender.Name = "Gender";
 
-            // 
-            // colPatientName
-            // 
-            colPatientName.DataPropertyName = "PatientName";
-            colPatientName.FillWeight = 58F;
-            colPatientName.HeaderText = "Patient";
-            colPatientName.Name = "PatientName";
-            colPatientName.ReadOnly = true;
+        colPatContact.DataPropertyName = "ContactNumber";
+        colPatContact.FillWeight = 35F;
+        colPatContact.HeaderText = "Contact";
+        colPatContact.Name = "ContactNumber";
 
-            // 
-            // colAge
-            // 
-            colAge.DataPropertyName = "Age";
-            colAge.FillWeight = 20F;
-            colAge.HeaderText = "Age";
-            colAge.Name = "Age";
-            colAge.ReadOnly = true;
+        _selectedPatient.BackColor = System.Drawing.Color.FromArgb(239, 246, 255);
+        _selectedPatient.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+        _selectedPatient.Font = new System.Drawing.Font("Yu Gothic Medium", 11F, System.Drawing.FontStyle.Bold);
+        _selectedPatient.ForeColor = System.Drawing.Color.FromArgb(30, 64, 175);
+        _selectedPatient.Location = new System.Drawing.Point(20, 698);
+        _selectedPatient.Name = "_selectedPatient";
+        _selectedPatient.Size = new System.Drawing.Size(470, 44);
+        _selectedPatient.Text = "Selected: None";
+        _selectedPatient.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 
-            // 
-            // _selectedPatient
-            // 
-            _selectedPatient.BackColor = System.Drawing.Color.FromArgb(239, 246, 255);
-            _selectedPatient.Font = new System.Drawing.Font("Yu Gothic Medium", 11F, System.Drawing.FontStyle.Bold);
-            _selectedPatient.ForeColor = System.Drawing.Color.FromArgb(30, 64, 175);
-            _selectedPatient.Location = new System.Drawing.Point(25, 760);
-            _selectedPatient.Name = "_selectedPatient";
-            _selectedPatient.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
-            _selectedPatient.Size = new System.Drawing.Size(590, 44);
-            _selectedPatient.TabIndex = 3;
-            _selectedPatient.Text = "No patient selected";
-            _selectedPatient.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+        // grpDetails (Right Card)
+        grpDetails.BackColor = System.Drawing.Color.WhiteSmoke;
+        grpDetails.Controls.Add(lblRoom);
+        grpDetails.Controls.Add(_rooms);
+        grpDetails.Controls.Add(lblBed);
+        grpDetails.Controls.Add(_beds);
+        grpDetails.Controls.Add(lblDepartment);
+        grpDetails.Controls.Add(_departments);
+        grpDetails.Controls.Add(lblAdmitDate);
+        grpDetails.Controls.Add(_admitDate);
+        grpDetails.Controls.Add(lblSpecialty);
+        grpDetails.Controls.Add(_specialties);
+        grpDetails.Controls.Add(lblDoctor);
+        grpDetails.Controls.Add(_doctors);
+        grpDetails.Controls.Add(lblNurse);
+        grpDetails.Controls.Add(_nurses);
+        grpDetails.Controls.Add(lblDiagCode);
+        grpDetails.Controls.Add(_diagnoses);
+        grpDetails.Controls.Add(lblSymptoms);
+        grpDetails.Controls.Add(_symptoms);
+        grpDetails.Controls.Add(lblDiagnosis);
+        grpDetails.Controls.Add(_diagnosisText);
+        grpDetails.Controls.Add(grpCompanion);
+        grpDetails.Controls.Add(lblReason);
+        grpDetails.Controls.Add(_reason);
+        grpDetails.Controls.Add(_status);
+        grpDetails.Font = new System.Drawing.Font("Yu Gothic Medium", 12F, System.Drawing.FontStyle.Bold);
+        grpDetails.Location = new System.Drawing.Point(565, 100);
+        grpDetails.Name = "grpDetails";
+        grpDetails.Size = new System.Drawing.Size(885, 760);
+        grpDetails.TabStop = false;
+        grpDetails.Text = "Step 2: Room Assignment, Clinical Staff & Companion";
 
-            // 
-            // grpDetails
-            // 
-            grpDetails.BackColor = System.Drawing.Color.WhiteSmoke;
-            grpDetails.Controls.Add(lblRoomCaption);
-            grpDetails.Controls.Add(_rooms);
-            grpDetails.Controls.Add(lblDepartmentCaption);
-            grpDetails.Controls.Add(_departments);
-            grpDetails.Controls.Add(lblDiagnosisCaption);
-            grpDetails.Controls.Add(_diagnoses);
-            grpDetails.Controls.Add(lblPhysicianCaption);
-            grpDetails.Controls.Add(_physician);
-            grpDetails.Controls.Add(lblReasonCaption);
-            grpDetails.Controls.Add(_reason);
-            grpDetails.Controls.Add(lblAdmitDateCaption);
-            grpDetails.Controls.Add(_admitDate);
-            grpDetails.Controls.Add(_status);
-            grpDetails.Controls.Add(btnClear);
-            grpDetails.Controls.Add(btnAdmit);
-            grpDetails.Font = new System.Drawing.Font("Yu Gothic Medium", 12F, System.Drawing.FontStyle.Bold);
-            grpDetails.Location = new System.Drawing.Point(695, 100);
-            grpDetails.Name = "grpDetails";
-            grpDetails.Size = new System.Drawing.Size(755, 825);
-            grpDetails.TabIndex = 3;
-            grpDetails.TabStop = false;
-            grpDetails.Text = "02. Admission Details (* Required)";
+        // Row 1: Room & Bed
+        lblRoom.AutoSize = true;
+        lblRoom.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblRoom.Location = new System.Drawing.Point(25, 38);
+        lblRoom.Text = "Room *";
 
-            // 
-            // lblRoomCaption
-            // 
-            lblRoomCaption.AutoSize = true;
-            lblRoomCaption.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            lblRoomCaption.Location = new System.Drawing.Point(25, 48);
-            lblRoomCaption.Name = "lblRoomCaption";
-            lblRoomCaption.Size = new System.Drawing.Size(134, 20);
-            lblRoomCaption.TabIndex = 0;
-            lblRoomCaption.Text = "Available Room *:";
+        _rooms.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        _rooms.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _rooms.Location = new System.Drawing.Point(25, 62);
+        _rooms.Name = "_rooms";
+        _rooms.Size = new System.Drawing.Size(480, 27);
+        _rooms.SelectedIndexChanged += Rooms_SelectedIndexChanged;
 
-            // 
-            // _rooms
-            // 
-            _rooms.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            _rooms.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            _rooms.FormattingEnabled = true;
-            _rooms.Location = new System.Drawing.Point(210, 44);
-            _rooms.Name = "_rooms";
-            _rooms.Size = new System.Drawing.Size(515, 27);
-            _rooms.TabIndex = 1;
+        lblBed.AutoSize = true;
+        lblBed.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblBed.Location = new System.Drawing.Point(525, 38);
+        lblBed.Text = "Bed Number";
 
-            // 
-            // lblDepartmentCaption
-            // 
-            lblDepartmentCaption.AutoSize = true;
-            lblDepartmentCaption.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            lblDepartmentCaption.Location = new System.Drawing.Point(25, 104);
-            lblDepartmentCaption.Name = "lblDepartmentCaption";
-            lblDepartmentCaption.Size = new System.Drawing.Size(108, 20);
-            lblDepartmentCaption.TabIndex = 2;
-            lblDepartmentCaption.Text = "Department *:";
+        _beds.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        _beds.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _beds.Location = new System.Drawing.Point(525, 62);
+        _beds.Name = "_beds";
+        _beds.Size = new System.Drawing.Size(335, 27);
 
-            // 
-            // _departments
-            // 
-            _departments.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            _departments.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            _departments.FormattingEnabled = true;
-            _departments.Location = new System.Drawing.Point(210, 100);
-            _departments.Name = "_departments";
-            _departments.Size = new System.Drawing.Size(515, 27);
-            _departments.TabIndex = 3;
+        // Row 2: Department & Admit Date
+        lblDepartment.AutoSize = true;
+        lblDepartment.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblDepartment.Location = new System.Drawing.Point(25, 102);
+        lblDepartment.Text = "Department *";
 
-            // 
-            // lblDiagnosisCaption
-            // 
-            lblDiagnosisCaption.AutoSize = true;
-            lblDiagnosisCaption.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            lblDiagnosisCaption.Location = new System.Drawing.Point(25, 160);
-            lblDiagnosisCaption.Name = "lblDiagnosisCaption";
-            lblDiagnosisCaption.Size = new System.Drawing.Size(93, 20);
-            lblDiagnosisCaption.TabIndex = 4;
-            lblDiagnosisCaption.Text = "Diagnosis *:";
+        _departments.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        _departments.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _departments.Location = new System.Drawing.Point(25, 126);
+        _departments.Name = "_departments";
+        _departments.Size = new System.Drawing.Size(480, 27);
 
-            // 
-            // _diagnoses
-            // 
-            _diagnoses.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            _diagnoses.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            _diagnoses.FormattingEnabled = true;
-            _diagnoses.Location = new System.Drawing.Point(210, 156);
-            _diagnoses.Name = "_diagnoses";
-            _diagnoses.Size = new System.Drawing.Size(515, 27);
-            _diagnoses.TabIndex = 5;
+        lblAdmitDate.AutoSize = true;
+        lblAdmitDate.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblAdmitDate.Location = new System.Drawing.Point(525, 102);
+        lblAdmitDate.Text = "Admit Date & Time *";
 
-            // 
-            // lblPhysicianCaption
-            // 
-            lblPhysicianCaption.AutoSize = true;
-            lblPhysicianCaption.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            lblPhysicianCaption.Location = new System.Drawing.Point(25, 218);
-            lblPhysicianCaption.Name = "lblPhysicianCaption";
-            lblPhysicianCaption.Size = new System.Drawing.Size(92, 20);
-            lblPhysicianCaption.TabIndex = 6;
-            lblPhysicianCaption.Text = "Physician *:";
+        _admitDate.CustomFormat = "yyyy-MM-dd HH:mm";
+        _admitDate.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _admitDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
+        _admitDate.Location = new System.Drawing.Point(525, 126);
+        _admitDate.Name = "_admitDate";
+        _admitDate.Size = new System.Drawing.Size(335, 30);
 
-            // 
-            // _physician
-            // 
-            _physician.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            _physician.Location = new System.Drawing.Point(210, 214);
-            _physician.MaxLength = 200;
-            _physician.Name = "_physician";
-            _physician.PlaceholderText = "Enter physician name";
-            _physician.Size = new System.Drawing.Size(515, 31);
-            _physician.TabIndex = 7;
+        // Row 3: Specialty & Doctor
+        lblSpecialty.AutoSize = true;
+        lblSpecialty.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblSpecialty.Location = new System.Drawing.Point(25, 168);
+        lblSpecialty.Text = "Doctor Specialty Filter";
 
-            // 
-            // lblReasonCaption
-            // 
-            lblReasonCaption.AutoSize = true;
-            lblReasonCaption.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            lblReasonCaption.Location = new System.Drawing.Point(25, 278);
-            lblReasonCaption.Name = "lblReasonCaption";
-            lblReasonCaption.Size = new System.Drawing.Size(68, 20);
-            lblReasonCaption.TabIndex = 8;
-            lblReasonCaption.Text = "Reason:";
+        _specialties.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        _specialties.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _specialties.Location = new System.Drawing.Point(25, 192);
+        _specialties.Name = "_specialties";
+        _specialties.Size = new System.Drawing.Size(340, 27);
+        _specialties.SelectedIndexChanged += Specialties_SelectedIndexChanged;
 
-            // 
-            // _reason
-            // 
-            _reason.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            _reason.Location = new System.Drawing.Point(210, 274);
-            _reason.MaxLength = 500;
-            _reason.Multiline = true;
-            _reason.Name = "_reason";
-            _reason.PlaceholderText = "Add context for this admission (optional)";
-            _reason.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            _reason.Size = new System.Drawing.Size(515, 130);
-            _reason.TabIndex = 9;
+        lblDoctor.AutoSize = true;
+        lblDoctor.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblDoctor.Location = new System.Drawing.Point(385, 168);
+        lblDoctor.Text = "Attending Doctor *";
 
-            // 
-            // lblAdmitDateCaption
-            // 
-            lblAdmitDateCaption.AutoSize = true;
-            lblAdmitDateCaption.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            lblAdmitDateCaption.Location = new System.Drawing.Point(25, 434);
-            lblAdmitDateCaption.Name = "lblAdmitDateCaption";
-            lblAdmitDateCaption.Size = new System.Drawing.Size(134, 20);
-            lblAdmitDateCaption.TabIndex = 10;
-            lblAdmitDateCaption.Text = "Admission Date *:";
+        _doctors.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        _doctors.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _doctors.Location = new System.Drawing.Point(385, 192);
+        _doctors.Name = "_doctors";
+        _doctors.Size = new System.Drawing.Size(475, 27);
 
-            // 
-            // _admitDate
-            // 
-            _admitDate.CustomFormat = "MMM dd, yyyy  |  hh:mm tt";
-            _admitDate.Font = new System.Drawing.Font("Yu Gothic", 11F);
-            _admitDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            _admitDate.Location = new System.Drawing.Point(210, 430);
-            _admitDate.Name = "_admitDate";
-            _admitDate.Size = new System.Drawing.Size(515, 31);
-            _admitDate.TabIndex = 11;
+        // Row 4: Nurse & ICD Code
+        lblNurse.AutoSize = true;
+        lblNurse.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblNurse.Location = new System.Drawing.Point(25, 232);
+        lblNurse.Text = "Appointed Nurse";
 
-            // 
-            // _status
-            // 
-            _status.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
-            _status.ForeColor = System.Drawing.Color.Firebrick;
-            _status.Location = new System.Drawing.Point(25, 490);
-            _status.Name = "_status";
-            _status.Size = new System.Drawing.Size(700, 120);
-            _status.TabIndex = 12;
+        _nurses.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        _nurses.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _nurses.Location = new System.Drawing.Point(25, 256);
+        _nurses.Name = "_nurses";
+        _nurses.Size = new System.Drawing.Size(340, 27);
 
-            // 
-            // btnClear
-            // 
-            btnClear.BackColor = System.Drawing.Color.White;
-            btnClear.Font = new System.Drawing.Font("Yu Gothic Medium", 11F, System.Drawing.FontStyle.Bold);
-            btnClear.Location = new System.Drawing.Point(345, 745);
-            btnClear.Name = "btnClear";
-            btnClear.Size = new System.Drawing.Size(160, 50);
-            btnClear.TabIndex = 13;
-            btnClear.Text = "Clear Form";
-            btnClear.UseVisualStyleBackColor = false;
-            btnClear.Click += ClearButton_Click;
+        lblDiagCode.AutoSize = true;
+        lblDiagCode.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblDiagCode.Location = new System.Drawing.Point(385, 232);
+        lblDiagCode.Text = "ICD / Diagnosis Code (Optional)";
 
-            // 
-            // btnAdmit
-            // 
-            btnAdmit.BackColor = System.Drawing.Color.LightGreen;
-            btnAdmit.Font = new System.Drawing.Font("Yu Gothic Medium", 11F, System.Drawing.FontStyle.Bold);
-            btnAdmit.Location = new System.Drawing.Point(520, 745);
-            btnAdmit.Name = "btnAdmit";
-            btnAdmit.Size = new System.Drawing.Size(205, 50);
-            btnAdmit.TabIndex = 14;
-            btnAdmit.Text = "Create Admission";
-            btnAdmit.UseVisualStyleBackColor = false;
-            btnAdmit.Click += AdmitButton_Click;
+        _diagnoses.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        _diagnoses.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _diagnoses.Location = new System.Drawing.Point(385, 256);
+        _diagnoses.Name = "_diagnoses";
+        _diagnoses.Size = new System.Drawing.Size(475, 27);
 
-            // 
-            // _errors
-            // 
-            _errors.BlinkStyle = System.Windows.Forms.ErrorBlinkStyle.NeverBlink;
-            _errors.ContainerControl = this;
+        // Row 5: Symptoms & Clinical Diagnosis
+        lblSymptoms.AutoSize = true;
+        lblSymptoms.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblSymptoms.Location = new System.Drawing.Point(25, 296);
+        lblSymptoms.Text = "Presenting Symptoms *";
 
-            // 
-            // _patientSearchTimer
-            // 
-            _patientSearchTimer.Interval = 300;
-            _patientSearchTimer.Tick += PatientSearchTimer_Tick;
+        _symptoms.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _symptoms.Location = new System.Drawing.Point(25, 320);
+        _symptoms.MaxLength = 1000;
+        _symptoms.Multiline = true;
+        _symptoms.Name = "_symptoms";
+        _symptoms.Size = new System.Drawing.Size(405, 68);
 
-            // 
-            // AdmissionUserControl
-            // 
-            AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            Controls.Add(pnlMainHandler);
-            Name = "AdmissionUserControl";
-            Size = new System.Drawing.Size(1500, 979);
-            Load += AdmissionUserControl_Load;
+        lblDiagnosis.AutoSize = true;
+        lblDiagnosis.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblDiagnosis.Location = new System.Drawing.Point(450, 296);
+        lblDiagnosis.Text = "Initial Clinical Diagnosis *";
 
-            pnlMainHandler.ResumeLayout(false);
-            pnlMainHandler.PerformLayout();
-            grpPatient.ResumeLayout(false);
-            grpPatient.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)_patientsGrid).EndInit();
-            grpDetails.ResumeLayout(false);
-            grpDetails.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)_errors).EndInit();
-            ResumeLayout(false);
-        }
+        _diagnosisText.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _diagnosisText.Location = new System.Drawing.Point(450, 320);
+        _diagnosisText.MaxLength = 1000;
+        _diagnosisText.Multiline = true;
+        _diagnosisText.Name = "_diagnosisText";
+        _diagnosisText.Size = new System.Drawing.Size(410, 68);
 
-        #endregion
+        // Row 6: Companion Sub-card
+        grpCompanion.BackColor = System.Drawing.Color.White;
+        grpCompanion.Controls.Add(lblCompName);
+        grpCompanion.Controls.Add(_compName);
+        grpCompanion.Controls.Add(lblCompContact);
+        grpCompanion.Controls.Add(_compContact);
+        grpCompanion.Controls.Add(lblCompRel);
+        grpCompanion.Controls.Add(_compRelation);
+        grpCompanion.Controls.Add(_compOther);
+        grpCompanion.Font = new System.Drawing.Font("Yu Gothic Medium", 10.5F, System.Drawing.FontStyle.Bold);
+        grpCompanion.Location = new System.Drawing.Point(25, 402);
+        grpCompanion.Name = "grpCompanion";
+        grpCompanion.Size = new System.Drawing.Size(835, 165);
+        grpCompanion.TabStop = false;
+        grpCompanion.Text = "Guardian / Companion Information";
+
+        lblCompName.AutoSize = true;
+        lblCompName.Font = new System.Drawing.Font("Yu Gothic", 10F);
+        lblCompName.Location = new System.Drawing.Point(18, 30);
+        lblCompName.Text = "Companion Full Name";
+
+        _compName.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _compName.Location = new System.Drawing.Point(18, 52);
+        _compName.MaxLength = 200;
+        _compName.Name = "_compName";
+        _compName.Size = new System.Drawing.Size(390, 30);
+
+        lblCompContact.AutoSize = true;
+        lblCompContact.Font = new System.Drawing.Font("Yu Gothic", 10F);
+        lblCompContact.Location = new System.Drawing.Point(430, 30);
+        lblCompContact.Text = "Companion Contact Number";
+
+        _compContact.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _compContact.Location = new System.Drawing.Point(430, 52);
+        _compContact.MaxLength = 50;
+        _compContact.Name = "_compContact";
+        _compContact.Size = new System.Drawing.Size(385, 30);
+
+        lblCompRel.AutoSize = true;
+        lblCompRel.Font = new System.Drawing.Font("Yu Gothic", 10F);
+        lblCompRel.Location = new System.Drawing.Point(18, 92);
+        lblCompRel.Text = "Relationship to Patient";
+
+        _compRelation.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        _compRelation.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _compRelation.Location = new System.Drawing.Point(18, 114);
+        _compRelation.Name = "_compRelation";
+        _compRelation.Size = new System.Drawing.Size(390, 27);
+        _compRelation.SelectedIndexChanged += CompRelation_SelectedIndexChanged;
+
+        _compOther.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _compOther.Location = new System.Drawing.Point(430, 114);
+        _compOther.MaxLength = 100;
+        _compOther.Name = "_compOther";
+        _compOther.PlaceholderText = "Specify relationship if 'Other'...";
+        _compOther.Size = new System.Drawing.Size(385, 30);
+        _compOther.Visible = false;
+
+        // Row 7: Reason & Status
+        lblReason.AutoSize = true;
+        lblReason.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        lblReason.Location = new System.Drawing.Point(25, 580);
+        lblReason.Text = "Admission Remarks / Chief Complaint (Optional)";
+
+        _reason.Font = new System.Drawing.Font("Yu Gothic", 10.5F);
+        _reason.Location = new System.Drawing.Point(25, 604);
+        _reason.MaxLength = 500;
+        _reason.Multiline = true;
+        _reason.Name = "_reason";
+        _reason.Size = new System.Drawing.Size(835, 86);
+
+        _status.Font = new System.Drawing.Font("Yu Gothic Medium", 10.5F, System.Drawing.FontStyle.Bold);
+        _status.ForeColor = System.Drawing.Color.FromArgb(22, 101, 52);
+        _status.Location = new System.Drawing.Point(25, 704);
+        _status.Name = "_status";
+        _status.Size = new System.Drawing.Size(835, 36);
+
+        // Action Buttons (Bottom Bar matching PatientMaintenanceUserControl)
+        btnAdmit.BackColor = System.Drawing.Color.LightGreen;
+        btnAdmit.Font = new System.Drawing.Font("Yu Gothic Medium", 12F, System.Drawing.FontStyle.Bold);
+        btnAdmit.Location = new System.Drawing.Point(35, 880);
+        btnAdmit.Name = "btnSaveAdmission";
+        btnAdmit.Size = new System.Drawing.Size(280, 60);
+        btnAdmit.Text = "+ Confirm Admission";
+        btnAdmit.Click += BtnAdmit_Click;
+
+        btnClear.Font = new System.Drawing.Font("Yu Gothic Medium", 12F, System.Drawing.FontStyle.Bold);
+        btnClear.Location = new System.Drawing.Point(335, 880);
+        btnClear.Name = "btnClear";
+        btnClear.Size = new System.Drawing.Size(220, 60);
+        btnClear.Text = "Reset Form";
+        btnClear.Click += BtnClear_Click;
+
+        _patientSearchTimer.Interval = 300;
+        _patientSearchTimer.Tick += PatientSearchTimer_Tick;
+
+        // AdmissionUserControl
+        AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+        AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+        Controls.Add(pnlMainHandler);
+        Name = "AdmissionUserControl";
+        Size = new System.Drawing.Size(1500, 979);
+        Load += AdmissionUserControl_Load;
+
+        pnlMainHandler.ResumeLayout(false);
+        pnlMainHandler.PerformLayout();
+        grpPatient.ResumeLayout(false);
+        grpPatient.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)_patientsGrid).EndInit();
+        grpDetails.ResumeLayout(false);
+        grpDetails.PerformLayout();
+        grpCompanion.ResumeLayout(false);
+        grpCompanion.PerformLayout();
+        ResumeLayout(false);
     }
 }

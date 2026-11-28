@@ -59,9 +59,7 @@ namespace UI
         // Patient Maintenance is the screen that contains the patient records table.
         private void ShowPatients()
         {
-            var view = new PatientMaintenanceUserControl();
-            // "View Final Record" on a discharged admission opens its discharge record.
-            view.DischargeRecordRequested += (_, admissionId) => ShowDischarge(admissionId);
+            var view = new PatientMaintenanceUserControl(); 
             UIHelper.ShowView(pnlUCHandler, view);
         }
 
@@ -139,15 +137,6 @@ namespace UI
                 ? new PaymentUserControl(billId.Value)
                 : new PaymentUserControl();
             UIHelper.ShowView(pnlUCHandler, view);
-        }
-
-        private void ShowDischarge(int? admissionId = null)
-        {
-            var view = admissionId.HasValue
-                ? new DischargeUserControl(admissionId.Value)
-                : new DischargeUserControl();
-            view.PatientDischarged += (_, _) => ShowActiveAdmissions();
-            UIHelper.ShowView(pnlUCHandler, view);
-        }
+        } 
     }
 }

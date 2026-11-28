@@ -5,7 +5,7 @@ CREATE PROCEDURE dbo.usp_tblUsers_GetByEmail
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT UserID, Email, Password, Role, IsActive, CreatedAt, UpdatedAt
+    SELECT UserID, FullName, Email, PasswordHash, Role, IsActive, CreatedAt, UpdatedAt
     FROM   dbo.tblUsers
     WHERE  Email = @Email
       AND  IsActive = 1;
@@ -20,7 +20,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
-        INSERT INTO dbo.tblUsers (Email, Password, Role)
+        INSERT INTO dbo.tblUsers (Email, PasswordHash, Role)
         VALUES (@Email, @Password, @Role);
 
         SELECT CAST(SCOPE_IDENTITY() AS INT) AS UserID;
