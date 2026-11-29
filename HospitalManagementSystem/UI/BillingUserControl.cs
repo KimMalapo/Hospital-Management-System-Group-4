@@ -352,6 +352,7 @@ public sealed class BillingUserControl : UserControl
         _paid.Text = FormatMoney(bill?.AmountPaid ?? 0m);
         _balance.Text = FormatMoney(bill?.Balance ?? 0m);
         if (bill == null)
+
         {
             _discount.Clear();
             _discountReason.Clear();

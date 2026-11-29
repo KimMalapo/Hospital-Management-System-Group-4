@@ -177,50 +177,55 @@ namespace UI
         {
             try
             {
-                var roomNo = Interaction.InputBox("Enter Room No:", "Add Room", "");
-                if (string.IsNullOrWhiteSpace(roomNo)) return;
+                string roomNo = Interaction.InputBox(
+                    "Enter Room No:", "Add Room", "");
 
-                var type = Interaction.InputBox("Enter Room Type:", "Add Room", "");
-                if (string.IsNullOrWhiteSpace(type)) return;
+                if (string.IsNullOrWhiteSpace(roomNo))
+                    return;
 
-                var rate = Interaction.InputBox("Enter Rate:", "Add Room", "0");
-                var status = Interaction.InputBox("Enter Status (e.g. Available/Occupied):", "Add Room", "Available");
+                string type = Interaction.InputBox(
+                    "Enter Room Type:", "Add Room", "");
 
-                var sql = "INSERT INTO dbo.tblRooms (RoomNo, Type, Rate, Status) VALUES (@roomNo, @type, @rate, @status)";
-                var rows = CreateRoom(sql,
+                if (string.IsNullOrWhiteSpace(type))
+                    return;
+
+                string rate = Interaction.InputBox(
+                    "Enter Rate:", "Add Room", "0");
+
+                string status = Interaction.InputBox(
+                    "Enter Status (Available/Occupied):",
+                    "Add Room", "Available");
+
+                string sql = @"INSERT INTO dbo.tblRooms
+            (RoomNo, Type, Rate, Status)
+            VALUES (@roomNo, @type, @rate, @status)";
+
+                int rows = CreateRoom(sql,
                     new SqlParameter("@roomNo", roomNo),
-
                     new SqlParameter("@type", type),
-                    new SqlParameter("@rate", rate),
+                    new SqlParameter("@rate", decimal.Parse(rate)),
                     new SqlParameter("@status", status)
                 );
 
                 if (rows > 0)
                 {
-                    MessageBox.Show("Room added.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    // refresh UI list immediately
-                    if (_service != null)
-                        RefreshRoomList();
-                    else
-                    {
-                        // show the pending entry immediately
-                        listRoomNo.Items.Add(roomNo);
-                        listType.Items.Add(type);
-                        listRate.Items.Add(rate);
-                        listStatus.Items.Add(status);
-                    }
+                    MessageBox.Show("Room added successfully!");
+
+                    RefreshRoomList();
                 }
                 else
                 {
-                    MessageBox.Show("No rows affected.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Failed to add room.");
                 }
             }
             catch (Exception ex)
             {
-                Logger.Error("RoomManagement: Error adding room", ex);
-                MessageBox.Show("Error adding room: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Error adding room: " + ex.Message);
             }
         }
+
+
+
 
         private void BtnEdit_Click(object? sender, EventArgs e)
         {
@@ -373,5 +378,11 @@ namespace UI
                 MessageBox.Show("Error during search: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        private void listRoomNo_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
     }
 }

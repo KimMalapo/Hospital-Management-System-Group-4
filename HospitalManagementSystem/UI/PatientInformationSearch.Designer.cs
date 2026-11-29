@@ -198,6 +198,7 @@
             Controls.Add(label1);
             Name = "PatientInformationSearch";
             Text = "Patient Information Search";
+            Load += PatientInformationSearch_Load;
             ResumeLayout(false);
             PerformLayout();
         }

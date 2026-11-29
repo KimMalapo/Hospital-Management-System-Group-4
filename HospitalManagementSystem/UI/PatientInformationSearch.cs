@@ -80,5 +80,10 @@ namespace UI
             lblGender.Text = string.Empty;
             lblContact.Text = string.Empty;
         }
+
+        private void PatientInformationSearch_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

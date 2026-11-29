@@ -238,5 +238,44 @@ namespace UI
             lastName = string.Join(' ', parts.Skip(1));
             return true;
         }
+
+        private void txtContactNo_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtName_TextChanged(object sender, EventArgs e)
+        {
+            string original = txtName.Text;
+            string cleaned = "";
+
+            foreach (char c in original)
+            {
+                if (!char.IsDigit(c))
+                {
+                    cleaned += c;
+                }
+            }
+
+            if (original != cleaned)
+            {
+                int cursorPosition = txtName.SelectionStart;
+
+                txtName.Text = cleaned;
+
+                txtName.SelectionStart = Math.Min(cursorPosition, cleaned.Length);
+            }
+        }
+        private void txtName_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) &&
+                !char.IsLetter(e.KeyChar) &&
+                e.KeyChar != ' ' &&
+                e.KeyChar != '-')
+            {
+                e.Handled = true;
+            }
+        }
     }
+    
 }

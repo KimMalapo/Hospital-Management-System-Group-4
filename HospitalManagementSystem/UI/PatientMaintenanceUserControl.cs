@@ -252,5 +252,18 @@ namespace UI
                 lblAdmissionStatusVal.Text = row.Cells["colAdmissionStatus"].Value?.ToString() ?? "Not Admitted";
             }
         }
+
+        private void txtContactNo_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtContactNo_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+            }
+        }
     }
 }

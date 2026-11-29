@@ -53,9 +53,9 @@
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI Semibold", 18F, FontStyle.Bold);
             label1.ForeColor = Color.FromArgb(40, 40, 40);
-            label1.Location = new Point(92, 19);
+            label1.Location = new Point(105, 25);
             label1.Name = "label1";
-            label1.Size = new Size(259, 32);
+            label1.Size = new Size(328, 41);
             label1.TabIndex = 0;
             label1.Text = "Patient Administration";
             // 
@@ -64,9 +64,9 @@
             label2.AutoSize = true;
             label2.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
             label2.ForeColor = Color.FromArgb(80, 80, 80);
-            label2.Location = new Point(64, 69);
+            label2.Location = new Point(73, 92);
             label2.Name = "label2";
-            label2.Size = new Size(115, 25);
+            label2.Size = new Size(144, 31);
             label2.TabIndex = 1;
             label2.Text = "Patient ID";
             // 
@@ -75,9 +75,9 @@
             label3.AutoSize = true;
             label3.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
             label3.ForeColor = Color.FromArgb(80, 80, 80);
-            label3.Location = new Point(64, 129);
+            label3.Location = new Point(73, 172);
             label3.Name = "label3";
-            label3.Size = new Size(118, 25);
+            label3.Size = new Size(146, 31);
             label3.TabIndex = 2;
             label3.Text = "Full Name";
             // 
@@ -86,9 +86,9 @@
             label4.AutoSize = true;
             label4.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
             label4.ForeColor = Color.FromArgb(80, 80, 80);
-            label4.Location = new Point(64, 189);
+            label4.Location = new Point(73, 252);
             label4.Name = "label4";
-            label4.Size = new Size(53, 25);
+            label4.Size = new Size(65, 31);
             label4.TabIndex = 3;
             label4.Text = "Age";
             // 
@@ -97,9 +97,9 @@
             label5.AutoSize = true;
             label5.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
             label5.ForeColor = Color.FromArgb(80, 80, 80);
-            label5.Location = new Point(64, 249);
+            label5.Location = new Point(73, 332);
             label5.Name = "label5";
-            label5.Size = new Size(89, 25);
+            label5.Size = new Size(110, 31);
             label5.TabIndex = 4;
             label5.Text = "Gender";
             // 
@@ -108,9 +108,9 @@
             label6.AutoSize = true;
             label6.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
             label6.ForeColor = Color.FromArgb(80, 80, 80);
-            label6.Location = new Point(64, 320);
+            label6.Location = new Point(73, 427);
             label6.Name = "label6";
-            label6.Size = new Size(98, 25);
+            label6.Size = new Size(121, 31);
             label6.TabIndex = 5;
             label6.Text = "Address";
             // 
@@ -119,66 +119,62 @@
             label7.AutoSize = true;
             label7.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
             label7.ForeColor = Color.FromArgb(80, 80, 80);
-            label7.Location = new Point(64, 407);
+            label7.Location = new Point(73, 543);
             label7.Name = "label7";
-            label7.Size = new Size(136, 25);
+            label7.Size = new Size(170, 31);
             label7.TabIndex = 6;
             label7.Text = "Contact No.";
             // 
             // txtPatientID
             // 
             txtPatientID.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
-            txtPatientID.Location = new Point(64, 96);
-            txtPatientID.Margin = new Padding(3, 2, 3, 2);
+            txtPatientID.Location = new Point(73, 128);
             txtPatientID.Name = "txtPatientID";
-            txtPatientID.Size = new Size(387, 31);
+            txtPatientID.Size = new Size(442, 37);
             txtPatientID.TabIndex = 7;
             // 
             // txtName
             // 
             txtName.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
-            txtName.Location = new Point(64, 156);
-            txtName.Margin = new Padding(3, 2, 3, 2);
+            txtName.Location = new Point(73, 208);
             txtName.Name = "txtName";
-            txtName.Size = new Size(387, 31);
+            txtName.Size = new Size(442, 37);
             txtName.TabIndex = 8;
+            txtName.TextChanged += txtName_TextChanged;
             // 
             // txtAge
             // 
             txtAge.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
-            txtAge.Location = new Point(64, 216);
-            txtAge.Margin = new Padding(3, 2, 3, 2);
+            txtAge.Location = new Point(73, 288);
             txtAge.Name = "txtAge";
-            txtAge.Size = new Size(387, 31);
+            txtAge.Size = new Size(442, 37);
             txtAge.TabIndex = 9;
             // 
             // txtAddress
             // 
             txtAddress.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
-            txtAddress.Location = new Point(64, 347);
-            txtAddress.Margin = new Padding(3, 2, 3, 2);
+            txtAddress.Location = new Point(73, 463);
             txtAddress.Name = "txtAddress";
-            txtAddress.Size = new Size(387, 31);
+            txtAddress.Size = new Size(442, 37);
             txtAddress.TabIndex = 10;
             // 
             // cbGender
             // 
             cbGender.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
             cbGender.FormattingEnabled = true;
-            cbGender.Location = new Point(64, 285);
-            cbGender.Margin = new Padding(3, 2, 3, 2);
+            cbGender.Location = new Point(73, 380);
             cbGender.Name = "cbGender";
-            cbGender.Size = new Size(387, 33);
+            cbGender.Size = new Size(442, 38);
             cbGender.TabIndex = 11;
             // 
             // txtContactNo
             // 
             txtContactNo.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
-            txtContactNo.Location = new Point(64, 434);
-            txtContactNo.Margin = new Padding(3, 2, 3, 2);
+            txtContactNo.Location = new Point(73, 579);
             txtContactNo.Name = "txtContactNo";
-            txtContactNo.Size = new Size(387, 31);
+            txtContactNo.Size = new Size(442, 37);
             txtContactNo.TabIndex = 12;
+            txtContactNo.TextChanged += txtContactNo_TextChanged;
             // 
             // btnAdd
             // 
@@ -188,10 +184,9 @@
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
             btnAdd.ForeColor = Color.White;
-            btnAdd.Location = new Point(64, 505);
-            btnAdd.Margin = new Padding(3, 2, 3, 2);
+            btnAdd.Location = new Point(73, 673);
             btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(125, 32);
+            btnAdd.Size = new Size(143, 43);
             btnAdd.TabIndex = 13;
             btnAdd.Text = "ADD";
             btnAdd.UseVisualStyleBackColor = false;
@@ -204,10 +199,9 @@
             btnUpdate.FlatStyle = FlatStyle.Flat;
             btnUpdate.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
             btnUpdate.ForeColor = Color.White;
-            btnUpdate.Location = new Point(195, 505);
-            btnUpdate.Margin = new Padding(3, 2, 3, 2);
+            btnUpdate.Location = new Point(223, 673);
             btnUpdate.Name = "btnUpdate";
-            btnUpdate.Size = new Size(125, 32);
+            btnUpdate.Size = new Size(143, 43);
             btnUpdate.TabIndex = 14;
             btnUpdate.Text = "UPDATE";
             btnUpdate.UseVisualStyleBackColor = false;
@@ -220,10 +214,9 @@
             btnDelete.FlatStyle = FlatStyle.Flat;
             btnDelete.Font = new Font("Microsoft Sans Serif", 15.75F, FontStyle.Bold);
             btnDelete.ForeColor = Color.White;
-            btnDelete.Location = new Point(326, 505);
-            btnDelete.Margin = new Padding(3, 2, 3, 2);
+            btnDelete.Location = new Point(373, 673);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(125, 32);
+            btnDelete.Size = new Size(143, 43);
             btnDelete.TabIndex = 15;
             btnDelete.Text = "DELETE";
             btnDelete.UseVisualStyleBackColor = false;
@@ -247,21 +240,19 @@
             panelCard.Controls.Add(txtAge);
             panelCard.Controls.Add(txtPatientID);
             panelCard.Controls.Add(txtName);
-            panelCard.Location = new Point(22, 15);
-            panelCard.Margin = new Padding(3, 2, 3, 2);
+            panelCard.Location = new Point(25, 20);
             panelCard.Name = "panelCard";
-            panelCard.Size = new Size(507, 563);
+            panelCard.Size = new Size(579, 751);
             panelCard.TabIndex = 16;
             // 
             // PatientInformationMaintenance
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(245, 247, 250);
-            ClientSize = new Size(541, 589);
+            ClientSize = new Size(618, 785);
             Controls.Add(panelCard);
             FormBorderStyle = FormBorderStyle.FixedDialog;
-            Margin = new Padding(3, 2, 3, 2);
             MaximizeBox = false;
             Name = "PatientInformationMaintenance";
             StartPosition = FormStartPosition.CenterScreen;

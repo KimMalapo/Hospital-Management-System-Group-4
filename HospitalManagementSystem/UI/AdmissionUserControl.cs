@@ -639,6 +639,11 @@ public sealed class AdmissionUserControl : UserControl
         LoadPatients(string.Empty);
     }
 
+    private void InitializeComponent()
+    {
+
+    }
+
     private static int CalculateAge(DateTime dateOfBirth)
     {
         var today = DateTime.Today;
