@@ -5,7 +5,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT PatientID, FirstName, LastName, DateOfBirth, Gender,
-           ContactNumber, Address, Email, IsActive, CreatedAt, UpdatedAt
+           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt
     FROM   dbo.tblPatients
     WHERE  IsActive = 1
     ORDER  BY LastName, FirstName;
@@ -18,7 +18,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT PatientID, FirstName, LastName, DateOfBirth, Gender,
-           ContactNumber, Address, Email, IsActive, CreatedAt, UpdatedAt
+           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt
     FROM   dbo.tblPatients
     WHERE  PatientID = @PatientID;
 END
@@ -31,7 +31,7 @@ BEGIN
     SET NOCOUNT ON;
     SET @SearchTerm = ISNULL(@SearchTerm, N'');
     SELECT PatientID, FirstName, LastName, DateOfBirth, Gender,
-           ContactNumber, Address, Email, IsActive, CreatedAt, UpdatedAt
+           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt
     FROM   dbo.tblPatients
     WHERE  IsActive = 1
       AND  (
@@ -52,7 +52,8 @@ CREATE PROCEDURE dbo.usp_tblPatients_Create
     @Gender        NVARCHAR(20)   = NULL,
     @ContactNumber NVARCHAR(30)   = NULL,
     @Address       NVARCHAR(400)  = NULL,
-    @Email         NVARCHAR(200)  = NULL
+    @Email         NVARCHAR(200)  = NULL,
+    @IsUnknownPatient BIT         = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -60,16 +61,17 @@ BEGIN
         DECLARE @Existing INT = (SELECT TOP (1) PatientID FROM dbo.tblPatients
                                  WHERE IsActive = 1 AND FirstName = @FirstName AND LastName = @LastName
                                    AND (DateOfBirth = @DateOfBirth OR (DateOfBirth IS NULL AND @DateOfBirth IS NULL)));
-        IF @Existing IS NOT NULL
+        -- Unknown (unconscious) patients have placeholder names, so they skip the duplicate check.
+        IF @IsUnknownPatient = 0 AND @Existing IS NOT NULL
         BEGIN
             DECLARE @m1 NVARCHAR(200) = N'A patient with the same name and date of birth already exists (PatientID ' + CAST(@Existing AS NVARCHAR(20)) + N').';
             RAISERROR(@m1, 16, 1);
         END
 
         INSERT INTO dbo.tblPatients
-            (FirstName, LastName, DateOfBirth, Gender, ContactNumber, Address, Email)
+            (FirstName, LastName, DateOfBirth, Gender, ContactNumber, Address, Email, IsUnknownPatient)
         VALUES
-            (@FirstName, @LastName, @DateOfBirth, @Gender, @ContactNumber, @Address, @Email);
+            (@FirstName, @LastName, @DateOfBirth, @Gender, @ContactNumber, @Address, @Email, @IsUnknownPatient);
 
         SELECT CAST(SCOPE_IDENTITY() AS INT) AS PatientID;
     END TRY
@@ -87,7 +89,8 @@ CREATE PROCEDURE dbo.usp_tblPatients_Update
     @Gender        NVARCHAR(20)   = NULL,
     @ContactNumber NVARCHAR(30)   = NULL,
     @Address       NVARCHAR(400)  = NULL,
-    @Email         NVARCHAR(200)  = NULL
+    @Email         NVARCHAR(200)  = NULL,
+    @IsUnknownPatient BIT         = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -96,7 +99,7 @@ BEGIN
                                  WHERE IsActive = 1 AND PatientID <> @PatientID
                                    AND FirstName = @FirstName AND LastName = @LastName
                                    AND (DateOfBirth = @DateOfBirth OR (DateOfBirth IS NULL AND @DateOfBirth IS NULL)));
-        IF @Existing IS NOT NULL
+        IF @IsUnknownPatient = 0 AND @Existing IS NOT NULL
         BEGIN
             DECLARE @m1 NVARCHAR(200) = N'Another patient with the same name and date of birth already exists (PatientID ' + CAST(@Existing AS NVARCHAR(20)) + N').';
             RAISERROR(@m1, 16, 1);
@@ -110,6 +113,7 @@ BEGIN
                ContactNumber = @ContactNumber,
                Address       = @Address,
                Email         = @Email,
+               IsUnknownPatient = @IsUnknownPatient,
                UpdatedAt     = SYSUTCDATETIME()
         WHERE  PatientID = @PatientID;
 
@@ -158,7 +162,7 @@ BEGIN
     SET NOCOUNT ON;
     SET @SearchTerm = ISNULL(@SearchTerm, N'');
     SELECT PatientID, FirstName, LastName, DateOfBirth, Gender,
-           ContactNumber, Address, Email, IsActive, CreatedAt, UpdatedAt
+           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt
     FROM   dbo.tblPatients
     WHERE  IsActive = 0
       AND  (

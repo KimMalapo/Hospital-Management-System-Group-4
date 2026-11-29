@@ -38,3 +38,17 @@ BEGIN
     ORDER BY mc.IssuedDate DESC, mc.CertificateID DESC;
 END
 GO
+
+CREATE PROCEDURE dbo.usp_tblMedicalCertificates_GetById
+    @CertificateID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT mc.CertificateID, mc.CertificateNo, mc.AdmissionID, a.AdmissionNo,
+           mc.PatientID, mc.Diagnosis, mc.Recommendations, mc.RestDays, mc.Purpose,
+           mc.DoctorName, mc.DoctorSpecialty, mc.IssuedDate, mc.IssuedBy
+    FROM dbo.tblMedicalCertificates mc
+    JOIN dbo.tblAdmissions a ON a.AdmissionID = mc.AdmissionID
+    WHERE mc.CertificateID = @CertificateID;
+END
+GO

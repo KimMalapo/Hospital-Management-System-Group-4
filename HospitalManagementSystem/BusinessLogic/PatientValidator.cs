@@ -4,32 +4,26 @@ using Model;
 namespace BusinessLogic;
 
 /// <summary>
-/// Input rules for patient records, shared by PatientService.Create and Update
+/// Input rules for patient records, shared by PatientService and PatientController
 /// (required fields, invalid input). Duplicate detection is done by the database.
+/// Names and contact numbers follow <see cref="InputRules"/>; Validate also trims them.
 /// </summary>
 public static class PatientValidator
 {
     private static readonly Regex EmailPattern =
         new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
 
-    private static readonly Regex PhonePattern =
-        new(@"^[0-9+\-\s()]{7,30}$", RegexOptions.Compiled);
-
     public static void Validate(Patient p)
     {
         if (p == null) throw new ValidationException("Patient details are required.");
 
-        var first = p.FirstName?.Trim();
-        var last = p.LastName?.Trim();
-
-        if (string.IsNullOrEmpty(first))
-            throw new ValidationException("First name is required.", "First name");
-        if (string.IsNullOrEmpty(last))
-            throw new ValidationException("Last name is required.", "Last name");
-        if (first.Length > 100)
-            throw new ValidationException("First name must be 100 characters or fewer.", "First name");
-        if (last.Length > 100)
-            throw new ValidationException("Last name must be 100 characters or fewer.", "Last name");
+        // A patient admitted as "Unknown" (for example unconscious) has no real name yet.
+        // The name is completed later, on the same record.
+        if (!p.IsUnknownPatient)
+        {
+            p.FirstName = InputRules.RequirePersonName(p.FirstName, "First name");
+            p.LastName = InputRules.RequirePersonName(p.LastName, "Last name");
+        }
 
         if (p.DateOfBirth.HasValue)
         {
@@ -42,8 +36,9 @@ public static class PatientValidator
         if (!string.IsNullOrWhiteSpace(p.Gender) && p.Gender.Trim().Length > 20)
             throw new ValidationException("Gender must be 20 characters or fewer.", "Gender");
 
-        if (!string.IsNullOrWhiteSpace(p.ContactNumber) && !PhonePattern.IsMatch(p.ContactNumber.Trim()))
-            throw new ValidationException("Contact number can only contain digits, spaces, + - ( ) and must be 7 to 30 characters.", "Contact number");
+        p.ContactNumber = string.IsNullOrWhiteSpace(p.ContactNumber)
+            ? null
+            : InputRules.RequireContactNumber(p.ContactNumber, "Contact number");
 
         if (!string.IsNullOrWhiteSpace(p.Email))
         {

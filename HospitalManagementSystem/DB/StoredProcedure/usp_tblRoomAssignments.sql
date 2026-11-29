@@ -180,3 +180,20 @@ BEGIN
     ORDER BY a.AdmitDate DESC;
 END
 GO
+
+-- The patients now in a room, one row per occupied bed.
+CREATE PROCEDURE dbo.usp_tblRoomAssignments_GetActiveByRoom
+    @RoomNo NVARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT ra.AssignmentID, ra.RoomNo, ra.BedNo, ra.PatientID,
+           p.LastName + N', ' + p.FirstName AS PatientName,
+           a.AdmissionID, a.AdmissionNo, ra.AdmitDate
+    FROM   dbo.tblRoomAssignments ra
+    JOIN   dbo.tblPatients p ON p.PatientID = ra.PatientID
+    LEFT JOIN dbo.tblAdmissions a ON a.AssignmentID = ra.AssignmentID AND a.Status = N'Admitted'
+    WHERE  ra.RoomNo = @RoomNo AND ra.DischargeDate IS NULL
+    ORDER BY ra.BedNo, ra.AssignmentID;
+END
+GO

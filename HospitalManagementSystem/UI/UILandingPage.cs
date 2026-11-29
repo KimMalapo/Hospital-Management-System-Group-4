@@ -32,7 +32,7 @@ namespace UI
         private void btnActiveAdmissions_Click(object sender, EventArgs e) => ShowActiveAdmissions();
 
         private void btnBilling_Click(object sender, EventArgs e) =>
-            UIHelper.ShowView(pnlUCHandler, new BillingUserControl());
+            ShowBilling();
 
         private void UILandingPage_Load(object sender, EventArgs e)
         {
