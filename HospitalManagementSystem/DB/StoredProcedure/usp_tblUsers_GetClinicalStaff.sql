@@ -12,3 +12,14 @@ BEGIN
     ORDER BY FullName;
 END
 GO
+
+CREATE PROCEDURE dbo.usp_tblUsers_GetDoctorSpecialties
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT DISTINCT Specialty
+    FROM   dbo.tblUsers
+    WHERE  IsActive = 1 AND Role = N'Doctor' AND Specialty IS NOT NULL AND LTRIM(RTRIM(Specialty)) <> N''
+    ORDER BY Specialty;
+END
+GO

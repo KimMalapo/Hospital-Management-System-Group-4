@@ -22,13 +22,9 @@ public static class RowReader
 
     public static bool Bool(DataRow r, string c) => Has(r, c) && Convert.ToBoolean(r[c]);
 
-    internal static int? NullableInt(DataRow r, string v)
-    {
-        throw new NotImplementedException();
-    }
+    // AdmissionRepository calls these two names. They used to throw NotImplementedException,
+    // so loading any admission (and therefore admitting a patient) failed.
+    internal static int? NullableInt(DataRow r, string v) => IntOrNull(r, v);
 
-    internal static decimal Decimal(DataRow r, string v)
-    {
-        throw new NotImplementedException();
-    }
+    internal static decimal Decimal(DataRow r, string v) => Dec(r, v);
 }

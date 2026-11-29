@@ -115,6 +115,10 @@
     <Build Include="StoredProcedure\usp_tblRoomTransfers_GetByAdmission.sql" />
     <Build Include="StoredProcedure\usp_tblDischargeAgreements_Create.sql" />
     <Build Include="StoredProcedure\usp_tblMedicalCertificates_Create.sql" />
+    <Build Include="Table\tblMedications.sql" />
+    <Build Include="Table\tblAdmissionDoctors.sql" />
+    <Build Include="StoredProcedure\usp_tblMedications.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissionDoctors.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Script.PostDeployment.sql" />

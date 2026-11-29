@@ -4,16 +4,15 @@ using Microsoft.Data.SqlClient;
 namespace UI
 {
     /// <summary>
-    /// Start-up database check. It never creates a partial schema: if the database or any required table or
-    /// procedure is missing, it shows a clear message and returns false so the application can stop cleanly.
-    /// It also makes sure the demo accounts exist and that every stored password is a BCrypt hash.
+    /// Start-up database check. It never creates a partial schema: if the database or a required table or
+    /// procedure is missing, it shows a clear message and returns false so the app can stop cleanly.
+    /// It also makes sure the two demo accounts exist.
     /// </summary>
     internal static class DbInitializer
     {
         /// <summary>The last problem found, or null when the database is ready.</summary>
         public static string? StartupError { get; private set; }
 
-        // Objects the application cannot run without
         private static readonly string[] RequiredTables =
         {
             "tblUsers", "tblPatients", "tblRooms", "tblRoomAssignments", "tblRoomTypes", "tblDepartmentTypes",
@@ -28,33 +27,49 @@ namespace UI
             "usp_tblBills_Generate", "usp_tblPayments_Post", "usp_Report_BillingSummary", "usp_Dashboard_Counts"
         };
 
-        /// <summary>Returns true when the application can start. Shows a message box when it cannot.</summary>
+        // Demo accounts for the defense. They are created when missing and, if they already exist, their
+        // password, role and active flag are reset so these logins always work. Remove them before real use.
+        private const string DemoPassword = "Hospital@123";
+
+        private static readonly (string Name, string Email, string Role, string? Specialty)[] DemoUsers =
+        {
+            ("System Administrator", "admin@hospital.com", "Admin", null),
+            ("Front Desk Staff", "staff@hospital.com", "Staff", null),
+            ("Dr. Neil Santos", "neurologist@hospital.com", "Doctor", "Neurologist"),
+            ("Dr. Gina Reyes", "gynecologist@hospital.com", "Doctor", "Gynecologist"),
+            ("Dr. Paolo Cruz", "generalist@hospital.com", "Doctor", "General Medicine"),
+            ("Nurse Ana Lopez", "nurse1@hospital.com", "Nurse", null),
+            ("Nurse Ben Ramos", "nurse2@hospital.com", "Nurse", null),
+            ("System Administrator", "admin@example.com", "Admin", null),
+            ("Staff", "staff@example.com", "Staff", null)
+        };
+
+        /// <summary>Returns true when the app can start. Shows a message box when it cannot.</summary>
         public static bool EnsureDatabase(bool showMessage = true)
         {
             StartupError = null;
             try
             {
-                string connection;
-                try { connection = Config.GetConnectionString(); }
+                var connection = Config.GetConnectionString();
+
+                using var conn = new SqlConnection(connection);
+                try { conn.Open(); }
                 catch (Exception ex)
                 {
-                    return Fail(ex.Message, showMessage);
+                    Logger.Error("DbInitializer: cannot connect", ex);
+                    return Fail("The application cannot connect to the database.\n\n" + ex.Message +
+                                "\n\nCheck HMS_CONNECTION_STRING or appsettings.json, and that SQL Server is running.",
+                                showMessage);
                 }
 
-                if (!TryOpen(connection, out var openError))
-                    return Fail("The application cannot connect to the database.\n\n" + openError +
-                                "\n\nCheck HMS_CONNECTION_STRING or appsettings.json, and that SQL Server / LocalDB is running. " +
-                                "See docs/DATABASE_SETUP.md.", showMessage);
-
-                var missing = FindMissingObjects(connection);
+                var missing = FindMissing(conn, RequiredTables, "U");
+                missing.AddRange(FindMissing(conn, RequiredProcedures, "P"));
                 if (missing.Count > 0)
                     return Fail("The database is not fully set up. Missing: " + string.Join(", ", missing.Take(8)) +
                                 (missing.Count > 8 ? $" and {missing.Count - 8} more" : "") +
-                                ".\n\nPublish the DB project to your database (see docs/DATABASE_SETUP.md), then start the app again.",
-                                showMessage);
+                                ".\n\nPublish the DB project to your database, then start the app again.", showMessage);
 
-                EnsureDemoUsers(connection);
-                MigratePlaintextPasswords(connection);
+                EnsureDemoUsers(conn);
                 return true;
             }
             catch (Exception ex)
@@ -67,114 +82,51 @@ namespace UI
         private static bool Fail(string message, bool show)
         {
             StartupError = message;
-            Logger.Error("DbInitializer: " + message, new InvalidOperationException(message));
-            if (show)
-                UIHelper.ShowError(message, "Database not ready");
+            if (show) UIHelper.ShowError(message, "Database not ready");
             return false;
         }
 
-        private static bool TryOpen(string connectionString, out string error)
-        {
-            try
-            {
-                using var c = new SqlConnection(connectionString);
-                c.Open();
-                error = "";
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Logger.Error("DbInitializer.TryOpen failed", ex);
-                error = ex.Message;
-                return false;
-            }
-        }
-
-        private static List<string> FindMissingObjects(string connectionString)
-        {
-            using var conn = new SqlConnection(connectionString);
-            conn.Open();
-
-            var missing = FindMissing(conn, RequiredTables, "U");
-            missing.AddRange(FindMissing(conn, RequiredProcedures, "P"));
-            return missing;
-        }
-
-        // objectType is the OBJECT_ID type code: "U" for tables, "P" for stored procedures.
-        private static List<string> FindMissing(SqlConnection conn, IEnumerable<string> names, string objectType)
+        // type is the OBJECT_ID type code: "U" for tables, "P" for stored procedures.
+        private static List<string> FindMissing(SqlConnection conn, IEnumerable<string> names, string type)
         {
             var missing = new List<string>();
             foreach (var name in names)
             {
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = $"SELECT OBJECT_ID(@n, N'{objectType}')";
+                cmd.CommandText = $"SELECT OBJECT_ID(@n, N'{type}')";
                 cmd.Parameters.AddWithValue("@n", "dbo." + name);
                 if (cmd.ExecuteScalar() is DBNull or null) missing.Add(name);
             }
             return missing;
         }
 
-        /// <summary>
-        /// Creates the demo Admin and Staff accounts when no user with that e-mail exists. Passwords are hashed here,
-        /// never stored as plain text in SQL. Change them before any real use.
-        /// </summary>
-        private static void EnsureDemoUsers(string connectionString)
-        {
-            var demo = new[]
-            {
-                (Email: "admin@example.com", Password: "admin123", Role: "Admin"),
-                (Email: "staff@example.com", Password: "staff123", Role: "Staff")
-            };
-
-            using var conn = new SqlConnection(connectionString);
-            conn.Open();
-            foreach (var u in demo)
-            {
-                using var exists = conn.CreateCommand();
-                exists.CommandText = "SELECT COUNT(1) FROM dbo.tblUsers WHERE Email = @e";
-                exists.Parameters.AddWithValue("@e", u.Email);
-                if (Convert.ToInt32(exists.ExecuteScalar() ?? 0) > 0) continue;
-
-                using var insert = conn.CreateCommand();
-                insert.CommandText = "INSERT INTO dbo.tblUsers (Email, Password, Role) VALUES (@e, @p, @r);";
-                insert.Parameters.AddWithValue("@e", u.Email);
-                insert.Parameters.AddWithValue("@p", BCrypt.Net.BCrypt.HashPassword(u.Password));
-                insert.Parameters.AddWithValue("@r", u.Role);
-                insert.ExecuteNonQuery();
-            }
-        }
-
-        private static void MigratePlaintextPasswords(string connectionString)
+        // A problem here is logged but never stops the app: the accounts are a convenience, not a requirement.
+        private static void EnsureDemoUsers(SqlConnection conn)
         {
             try
             {
-                using var conn = new SqlConnection(connectionString);
-                conn.Open();
-                using var select = conn.CreateCommand();
-                select.CommandText = "SELECT UserID, Password FROM dbo.tblUsers";
-                using var reader = select.ExecuteReader();
-                var updates = new List<(int id, string hash)>();
-                while (reader.Read())
+                foreach (var (name, email, role, specialty) in DemoUsers)
                 {
-                    var id = reader.GetInt32(0);
-                    var pwd = reader.IsDBNull(1) ? null : reader.GetString(1);
-                    if (string.IsNullOrEmpty(pwd) || pwd.StartsWith("$2")) continue; // empty, or already BCrypt
-                    updates.Add((id, BCrypt.Net.BCrypt.HashPassword(pwd)));
-                }
-                reader.Close();
-
-                foreach (var u in updates)
-                {
-                    using var upd = conn.CreateCommand();
-                    upd.CommandText = "UPDATE dbo.tblUsers SET Password = @p WHERE UserID = @id";
-                    upd.Parameters.AddWithValue("@p", u.hash);
-                    upd.Parameters.AddWithValue("@id", u.id);
-                    upd.ExecuteNonQuery();
+                    using var cmd = conn.CreateCommand();
+                    cmd.CommandText = @"
+                        IF EXISTS (SELECT 1 FROM dbo.tblUsers WHERE Email = @email)
+                            UPDATE dbo.tblUsers
+                            SET PasswordHash = @hash, Role = @role, Specialty = @specialty, IsActive = 1
+                            WHERE Email = @email;
+                        ELSE
+                            INSERT INTO dbo.tblUsers (FullName, Email, PasswordHash, Role, Specialty)
+                            VALUES (@name, @email, @hash, @role, @specialty);";
+                    cmd.Parameters.AddWithValue("@name", name);
+                    cmd.Parameters.AddWithValue("@email", email);
+                    cmd.Parameters.AddWithValue("@hash", PasswordHelper.Hash(DemoPassword));
+                    cmd.Parameters.AddWithValue("@role", role);
+                    cmd.Parameters.AddWithValue("@specialty", (object?)specialty ?? DBNull.Value);
+                    cmd.ExecuteNonQuery();
                 }
             }
             catch (Exception ex)
             {
-                Logger.Error("DbInitializer.MigratePlaintextPasswords failed", ex);
+                Logger.Error("DbInitializer.EnsureDemoUsers failed", ex);
             }
         }
     }

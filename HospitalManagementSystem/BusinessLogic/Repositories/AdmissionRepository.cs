@@ -154,6 +154,27 @@ public class AdmissionRepository
         };
     }
 
+    public List<OverdueAgreement> GetOverdueAgreements(DateTime? asOf = null)
+    {
+        var dt = _db.QuerySP("usp_tblDischargeAgreements_GetOverdue",
+            P("@AsOf", (asOf ?? DateTime.Today).Date));
+        return dt.AsEnumerable().Select(r => new OverdueAgreement
+        {
+            AgreementID = RowReader.Int(r, "AgreementID"),
+            AdmissionID = RowReader.Int(r, "AdmissionID"),
+            AdmissionNo = RowReader.Str(r, "AdmissionNo"),
+            PatientID = RowReader.Int(r, "PatientID"),
+            PatientName = RowReader.Str(r, "PatientName") ?? string.Empty,
+            BillID = RowReader.Int(r, "BillID"),
+            PromisedBalance = RowReader.Decimal(r, "PromisedBalance"),
+            CurrentBalance = RowReader.Decimal(r, "CurrentBalance"),
+            PromisedPayDate = RowReader.Date(r, "PromisedPayDate") ?? DateTime.Today,
+            DaysOverdue = RowReader.Int(r, "DaysOverdue"),
+            GuarantorName = RowReader.Str(r, "GuarantorName") ?? string.Empty,
+            GuarantorContact = RowReader.Str(r, "GuarantorContact") ?? string.Empty
+        }).ToList();
+    }
+
     public int CreateMedicalCertificate(MedicalCertificate cert)
     {
         var dt = _db.QuerySP("usp_tblMedicalCertificates_Create",

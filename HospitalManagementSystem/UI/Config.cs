@@ -29,9 +29,11 @@ namespace UI
         {
             var section = Configuration.GetSection("Hospital");
             return new HospitalInfo(
-                Name: section["Name"] ?? "Alexis General Hospital",
-                Address: section["Address"] ?? "123 Healthcare Ave., Metro Manila",
-                Contact: section["Contact"] ?? "Tel: (02) 8123-4567"
+                // Set the real name, address and contact under "Hospital" in appsettings.json
+                // (or appsettings.Local.json). The fallback is neutral so a wrong name is never printed.
+                Name: section["Name"] ?? "Hospital Management System",
+                Address: section["Address"] ?? string.Empty,
+                Contact: section["Contact"] ?? string.Empty
             );
         }
 
