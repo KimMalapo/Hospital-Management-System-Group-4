@@ -62,8 +62,11 @@ BEGIN
 
         INSERT INTO dbo.tblRooms (RoomNo, RoomType, Rate, Capacity, Status)
         VALUES (@RoomNo, @RoomType, @Rate, @Capacity, N'Available');
+        DECLARE @Rows INT = @@ROWCOUNT;
 
-        SELECT @@ROWCOUNT AS AffectedRows;
+        EXEC dbo.usp_tblBeds_EnsureForRoom @RoomNo = @RoomNo;   -- every new bed starts Available
+
+        SELECT @Rows AS AffectedRows;
     END TRY
     BEGIN CATCH
         THROW;
@@ -120,8 +123,11 @@ BEGIN
                                 THEN N'Occupied' ELSE N'Available' END,
                UpdatedAt = SYSUTCDATETIME()
         WHERE  RoomNo = @RoomNo AND IsActive = 1;
+        DECLARE @Rows INT = @@ROWCOUNT;
 
-        SELECT @@ROWCOUNT AS AffectedRows;
+        EXEC dbo.usp_tblBeds_EnsureForRoom @RoomNo = @RoomNo;   -- add beds for a higher capacity, retire empty extra beds
+
+        SELECT @Rows AS AffectedRows;
         COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH

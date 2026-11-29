@@ -2,12 +2,18 @@ CREATE PROCEDURE dbo.usp_tblAdmissionCharges_Add
     @AdmissionID INT,
     @ServiceID   INT,
     @Quantity    INT,
-    @ChargedBy   NVARCHAR(200) = NULL
+    @ChargedBy   NVARCHAR(200) = NULL,
+    @NurseID     INT           = NULL      -- the nurse who gave the service (optional)
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     BEGIN TRY
         BEGIN TRANSACTION;
+        -- when a nurse records the service herself, she is the nurse on it
+        IF @NurseID IS NULL
+            SELECT @NurseID = UserID FROM dbo.tblUsers WHERE Email = @ChargedBy AND Role = N'Nurse' AND IsActive = 1;
+        IF @NurseID IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.tblUsers WHERE UserID = @NurseID AND Role = N'Nurse' AND IsActive = 1)
+            RAISERROR(N'The selected nurse was not found.', 16, 1);
         IF @Quantity IS NULL OR @Quantity <= 0 RAISERROR(N'The quantity must be at least 1.', 16, 1);
 
         DECLARE @Status NVARCHAR(20) = (SELECT Status FROM dbo.tblAdmissions WITH (UPDLOCK) WHERE AdmissionID = @AdmissionID);
@@ -23,8 +29,8 @@ BEGIN
         IF @Name IS NULL RAISERROR(N'The service was not found.', 16, 1);
         IF @Active = 0 RAISERROR(N'This service is no longer active.', 16, 1);
 
-        INSERT INTO dbo.tblAdmissionCharges (AdmissionID, ServiceID, Description, Quantity, UnitPrice, ChargedBy)
-        VALUES (@AdmissionID, @ServiceID, @Name, @Quantity, @Price, @ChargedBy);
+        INSERT INTO dbo.tblAdmissionCharges (AdmissionID, ServiceID, Description, Quantity, UnitPrice, ChargedBy, NurseID)
+        VALUES (@AdmissionID, @ServiceID, @Name, @Quantity, @Price, @ChargedBy, @NurseID);
         DECLARE @ChargeID INT = CAST(SCOPE_IDENTITY() AS INT);
 
         COMMIT TRANSACTION;

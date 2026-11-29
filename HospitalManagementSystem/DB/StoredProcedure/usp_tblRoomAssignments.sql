@@ -118,6 +118,12 @@ BEGIN
 
         DECLARE @Affected INT = @@ROWCOUNT;
 
+        -- the bed that assignment used is free again
+        UPDATE b SET Status = N'Available', UpdatedAt = SYSUTCDATETIME()
+        FROM   dbo.tblBeds b
+        JOIN   dbo.tblRoomAssignments ra ON ra.RoomNo = b.RoomNo AND ra.BedNo = b.BedNo
+        WHERE  ra.AssignmentID = @TargetID AND b.Status = N'Occupied';
+
         -- Recalculate room status after closing this patient's assignment.
         UPDATE dbo.tblRooms
         SET    Status    = CASE WHEN (SELECT COUNT(*) FROM dbo.tblRoomAssignments

@@ -13,7 +13,8 @@ public class SqlScriptsTests
     {
         "tblPatients", "tblUsers", "tblRooms", "tblRoomTypes", "tblRoomAssignments", "tblDiagnosisCodes",
         "tblDrugCategories", "tblDepartmentTypes", "tblAuditLog",
-        "tblAdmissions", "tblServices", "tblAdmissionCharges", "tblBills", "tblBillItems", "tblPayments"
+        "tblAdmissions", "tblServices", "tblAdmissionCharges", "tblBills", "tblBillItems", "tblPayments", "tblBeds", "tblCompanions", "tblDiagnoses", "tblDischargeRecords", "tblSettings",
+        "tblAdmissionDoctors", "tblMedications", "tblRoomTransfers", "tblDischargeAgreements", "tblMedicalCertificates"
     };
 
     private static readonly string[] ExpectedProcedures =
@@ -32,7 +33,10 @@ public class SqlScriptsTests
         "usp_tblRoomTypes_Update", "usp_tblRoomTypes_SoftDelete", "usp_tblRoomTypes_CheckCodeExists",
         "usp_tblDepartmentTypes_Get", "usp_tblDepartmentTypes_GetById", "usp_tblDepartmentTypes_Search",
         "usp_tblDepartmentTypes_Create", "usp_tblDepartmentTypes_Update", "usp_tblDepartmentTypes_SoftDelete",
-        "usp_tblDepartmentTypes_CheckCodeExists"
+        "usp_tblDepartmentTypes_CheckCodeExists",
+        "usp_tblBeds_EnsureForRoom", "usp_tblBeds_GetByRoom", "usp_tblBeds_SetStatus", "usp_tblSettings_Get", "usp_tblSettings_Set",
+        "usp_tblSettings_GetAll", "usp_tblCompanions_GetByAdmission", "usp_tblDiagnoses_GetByAdmission",
+        "usp_tblDiagnoses_GetByPatient", "usp_tblDischargeRecords_GetByAdmission"
     };
 
     [SkippableFact]

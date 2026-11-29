@@ -4,6 +4,7 @@ CREATE TABLE dbo.tblAdmissions
     AdmissionNo            AS (N'ADM-' + RIGHT(N'000000' + CAST(AdmissionID AS NVARCHAR(10)), 6)) PERSISTED,
     PatientID              INT               NOT NULL,
     AssignmentID           INT               NULL,
+    BedID                  INT               NULL,
     DepartmentCode         NVARCHAR(50)      NULL,
     DiagnosisCode          NVARCHAR(50)      NULL,
     Symptoms               NVARCHAR(1000)    NULL,
@@ -12,6 +13,7 @@ CREATE TABLE dbo.tblAdmissions
     AttendingPhysician     NVARCHAR(200)     NULL,
     DoctorSpecialty        NVARCHAR(100)     NULL,
     NurseUserID            INT               NULL,
+    AppointedNurseID       AS (NurseUserID),   -- same value as NurseUserID, under the name used by the requirements
     AppointedNurse         NVARCHAR(200)     NULL,
     CompanionName          NVARCHAR(200)     NULL,
     CompanionRelation      NVARCHAR(50)      NULL,
@@ -30,6 +32,7 @@ CREATE TABLE dbo.tblAdmissions
     CONSTRAINT PK_tblAdmissions PRIMARY KEY CLUSTERED (AdmissionID),
     CONSTRAINT FK_tblAdmissions_Patient FOREIGN KEY (PatientID) REFERENCES dbo.tblPatients (PatientID),
     CONSTRAINT FK_tblAdmissions_Assignment FOREIGN KEY (AssignmentID) REFERENCES dbo.tblRoomAssignments (AssignmentID),
+    CONSTRAINT FK_tblAdmissions_Bed FOREIGN KEY (BedID) REFERENCES dbo.tblBeds (BedID),
     CONSTRAINT FK_tblAdmissions_Doctor FOREIGN KEY (DoctorUserID) REFERENCES dbo.tblUsers (UserID),
     CONSTRAINT FK_tblAdmissions_Nurse FOREIGN KEY (NurseUserID) REFERENCES dbo.tblUsers (UserID),
     CONSTRAINT CK_tblAdmissions_Status CHECK (Status IN (N'Admitted', N'Discharged', N'Cancelled')),

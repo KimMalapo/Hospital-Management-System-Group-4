@@ -53,6 +53,15 @@ public sealed class LocalDbFixture : IDisposable
         catch (Exception ex) { ScriptErrors.Add($"Script.PostDeployment.sql: {ex.Message}"); }
     }
 
+    /// <summary>Runs the migration script for existing databases. It must work on a database that is already up to date.</summary>
+    public void RunMigration()
+    {
+        var path = Path.Combine(_dbFolder, "Migration", "Migration_001_SchemaSupport.sql");
+        if (!File.Exists(path)) { ScriptErrors.Add("Migration_001_SchemaSupport.sql not found in " + _dbFolder); return; }
+        try { RunFile(path); }
+        catch (Exception ex) { ScriptErrors.Add($"Migration_001_SchemaSupport.sql: {ex.Message}"); }
+    }
+
     private void RunGroup(string folderName)
     {
         var files = Directory.GetFiles(Path.Combine(_dbFolder, folderName), "*.sql", SearchOption.AllDirectories)

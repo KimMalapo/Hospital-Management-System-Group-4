@@ -52,6 +52,28 @@ BEGIN
             WHERE RoomNo = @RoomNo AND BedNo = @BedNo AND DischargeDate IS NULL)
             RAISERROR(N'The selected bed is already occupied. Choose another bed.', 16, 1);
 
+        -- Beds: make sure the room's beds exist, then use the chosen bed (or the first free one when none was chosen)
+        EXEC dbo.usp_tblBeds_EnsureForRoom @RoomNo = @RoomNo;
+        DECLARE @BedID INT;
+        IF @BedNo IS NOT NULL
+        BEGIN
+            SELECT @BedID = BedID FROM dbo.tblBeds WITH (UPDLOCK, HOLDLOCK)
+            WHERE RoomNo = @RoomNo AND BedNo = @BedNo AND IsActive = 1;
+            IF @BedID IS NULL
+                RAISERROR(N'The selected bed does not belong to this room.', 16, 1);
+            IF EXISTS (SELECT 1 FROM dbo.tblBeds WHERE BedID = @BedID AND Status <> N'Available')
+                RAISERROR(N'The selected bed is not available. Choose another bed.', 16, 1);
+        END
+        ELSE
+        BEGIN
+            SELECT TOP (1) @BedID = BedID, @BedNo = BedNo
+            FROM dbo.tblBeds WITH (UPDLOCK, HOLDLOCK)
+            WHERE RoomNo = @RoomNo AND IsActive = 1 AND Status = N'Available'
+              AND NOT EXISTS (SELECT 1 FROM dbo.tblRoomAssignments ra
+                              WHERE ra.RoomNo = @RoomNo AND ra.BedNo = tblBeds.BedNo AND ra.DischargeDate IS NULL)
+            ORDER BY BedID;
+        END
+
         IF @DepartmentCode IS NOT NULL AND NOT EXISTS
             (SELECT 1 FROM dbo.tblDepartmentTypes WHERE Code = @DepartmentCode AND IsDeleted = 0)
             RAISERROR(N'The department was not found.', 16, 1);
@@ -73,17 +95,50 @@ BEGIN
         WHERE RoomNo = @RoomNo;
 
         INSERT INTO dbo.tblAdmissions
-            (PatientID, AssignmentID, DepartmentCode, DiagnosisCode, Symptoms, Diagnosis,
+            (PatientID, AssignmentID, BedID, DepartmentCode, DiagnosisCode, Symptoms, Diagnosis,
              DoctorUserID, AttendingPhysician, DoctorSpecialty, NurseUserID, AppointedNurse,
              CompanionName, CompanionRelation, CompanionRelationOther, CompanionContact,
              Reason, AdmitDate, CreatedBy)
         VALUES
-            (@PatientID, @AssignmentID, @DepartmentCode, @DiagnosisCode, @Symptoms, @Diagnosis,
+            (@PatientID, @AssignmentID, @BedID, @DepartmentCode, @DiagnosisCode, @Symptoms, @Diagnosis,
              @DoctorUserID, @AttendingPhysician, @DoctorSpecialty, @NurseUserID, @AppointedNurse,
              @CompanionName, @CompanionRelation, @CompanionRelationOther, @CompanionContact,
              @Reason, @When, @CreatedBy);
 
         DECLARE @AdmissionID INT = CAST(SCOPE_IDENTITY() AS INT);
+
+        -- the bed is now taken
+        IF @BedID IS NOT NULL
+            UPDATE dbo.tblBeds SET Status = N'Occupied', UpdatedAt = SYSUTCDATETIME() WHERE BedID = @BedID;
+
+        -- who came with the patient (Family, Friend or Other + specify)
+        IF @CompanionName IS NOT NULL AND LTRIM(RTRIM(@CompanionName)) <> N''
+        BEGIN
+            DECLARE @Rel NVARCHAR(20) = CASE WHEN LTRIM(RTRIM(ISNULL(@CompanionRelation, N''))) = N'Friend' THEN N'Friend'
+                                             WHEN LTRIM(RTRIM(ISNULL(@CompanionRelation, N''))) IN (N'', N'Other') THEN N'Other'
+                                             ELSE N'Family' END;
+            DECLARE @RelText NVARCHAR(100) =
+                CASE WHEN @Rel = N'Family' THEN LEFT(LTRIM(RTRIM(@CompanionRelation)), 100)
+                     WHEN @Rel = N'Other'  THEN ISNULL(NULLIF(LTRIM(RTRIM(@CompanionRelationOther)), N''), N'Not specified')
+                     ELSE NULL END;
+            INSERT INTO dbo.tblCompanions (AdmissionID, PatientID, FullName, Relation, RelationOther, ContactNumber)
+            VALUES (@AdmissionID, @PatientID, LEFT(LTRIM(RTRIM(@CompanionName)), 200), @Rel, @RelText,
+                    NULLIF(LTRIM(RTRIM(@CompanionContact)), N''));
+        END
+
+        -- the diagnosis given at admission
+        IF (@Diagnosis IS NOT NULL AND LTRIM(RTRIM(@Diagnosis)) <> N'')
+           OR (@DiagnosisCode IS NOT NULL AND LTRIM(RTRIM(@DiagnosisCode)) <> N'')
+        BEGIN
+            INSERT INTO dbo.tblDiagnoses (AdmissionID, PatientID, DiagnosisCode, Description, IsPrimary,
+                                          DiagnosedByUserID, DiagnosedBy, DiagnosedAt)
+            SELECT @AdmissionID, @PatientID, NULLIF(LTRIM(RTRIM(@DiagnosisCode)), N''),
+                   COALESCE(NULLIF(LTRIM(RTRIM(@Diagnosis)), N''),
+                            (SELECT TOP (1) Description FROM dbo.tblDiagnosisCodes WHERE Code = @DiagnosisCode AND IsDeleted = 0),
+                            LTRIM(RTRIM(@DiagnosisCode))),
+                   1, @DoctorUserID, @AttendingPhysician, @When;
+        END
+
         COMMIT TRANSACTION;
 
         SELECT @AdmissionID AS AdmissionID;

@@ -9,6 +9,7 @@ CREATE TABLE dbo.tblAdmissionCharges
     LineTotal   AS (CONVERT(DECIMAL(12,2), Quantity * UnitPrice)) PERSISTED,
     ChargedAt   DATETIME2(0)   NOT NULL CONSTRAINT DF_tblAdmissionCharges_ChargedAt DEFAULT (SYSUTCDATETIME()),
     ChargedBy   NVARCHAR(200)  NULL,
+    NurseID     INT            NULL,              -- the nurse who gave or performed the service
     IsVoided    BIT            NOT NULL CONSTRAINT DF_tblAdmissionCharges_IsVoided DEFAULT (0),
     VoidReason  NVARCHAR(300)  NULL,
     VoidedBy    NVARCHAR(200)  NULL,
@@ -16,6 +17,7 @@ CREATE TABLE dbo.tblAdmissionCharges
     CONSTRAINT PK_tblAdmissionCharges PRIMARY KEY CLUSTERED (ChargeID),
     CONSTRAINT FK_tblAdmissionCharges_Admission FOREIGN KEY (AdmissionID) REFERENCES dbo.tblAdmissions (AdmissionID),
     CONSTRAINT FK_tblAdmissionCharges_Service FOREIGN KEY (ServiceID) REFERENCES dbo.tblServices (ServiceID),
+    CONSTRAINT FK_tblAdmissionCharges_Nurse FOREIGN KEY (NurseID) REFERENCES dbo.tblUsers (UserID),
     CONSTRAINT CK_tblAdmissionCharges_Qty CHECK (Quantity > 0),
     CONSTRAINT CK_tblAdmissionCharges_Price CHECK (UnitPrice >= 0),
     CONSTRAINT CK_tblAdmissionCharges_Void CHECK (IsVoided = 0 OR VoidReason IS NOT NULL)

@@ -29,12 +29,27 @@ namespace UI
         {
             var section = Configuration.GetSection("Hospital");
             return new HospitalInfo(
-                // Set the real name, address and contact under "Hospital" in appsettings.json
-                // (or appsettings.Local.json). The fallback is neutral so a wrong name is never printed.
-                Name: section["Name"] ?? "Hospital Management System",
+                // The name stored in the database (tblSettings, key HospitalName) wins; appsettings.json is the fallback.
+                // The fallback is neutral so a wrong name is never printed.
+                Name: GetStoredHospitalName() ?? section["Name"] ?? "Hospital Management System",
                 Address: section["Address"] ?? string.Empty,
                 Contact: section["Contact"] ?? string.Empty
             );
+        }
+
+        /// <summary>The hospital name saved in the database, or null when it cannot be read.</summary>
+        private static string? GetStoredHospitalName()
+        {
+            try
+            {
+                var name = new SettingsService(GetConnectionString()).GetHospitalName();
+                return string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Config.GetStoredHospitalName failed, using appsettings.json", ex);
+                return null;
+            }
         }
 
         public static string GetConnectionString()

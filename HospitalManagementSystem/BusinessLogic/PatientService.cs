@@ -78,7 +78,7 @@ namespace BusinessLogic
             return result.Rows.Count > 0 ? Convert.ToInt32(result.Rows[0]["AffectedRows"]) : 0;
         }
 
-        // The seven editable columns, in the order the stored procedures expect them.
+        // The editable columns; the stored procedures take them by name.
         private static SqlParameter[] PatientParameters(Patient p) => new[]
         {
             new SqlParameter("@FirstName", p.FirstName ?? (object)DBNull.Value),
@@ -87,8 +87,16 @@ namespace BusinessLogic
             new SqlParameter("@Gender", p.Gender ?? (object)DBNull.Value),
             new SqlParameter("@ContactNumber", p.ContactNumber ?? (object)DBNull.Value),
             new SqlParameter("@Address", p.Address ?? (object)DBNull.Value),
-            new SqlParameter("@Email", p.Email ?? (object)DBNull.Value)
+            new SqlParameter("@Email", p.Email ?? (object)DBNull.Value),
+            new SqlParameter("@IsUnknownPatient", p.IsUnknownPatient),
+            new SqlParameter("@MiddleName", p.MiddleName ?? (object)DBNull.Value),
+            new SqlParameter("@CivilStatus", p.CivilStatus ?? (object)DBNull.Value),
+            new SqlParameter("@BloodType", p.BloodType ?? (object)DBNull.Value),
+            new SqlParameter("@Allergies", p.Allergies ?? (object)DBNull.Value)
         };
+
+        private static string? Opt(DataRow row, string column) =>
+            row.Table.Columns.Contains(column) && row[column] != DBNull.Value ? row[column] as string : null;
 
         private static Patient Map(DataRow row) => new Patient
         {
@@ -100,6 +108,13 @@ namespace BusinessLogic
             ContactNumber = row["ContactNumber"] as string,
             Address = row["Address"] as string,
             Email = row["Email"] as string,
+            MiddleName = Opt(row, "MiddleName"),
+            CivilStatus = Opt(row, "CivilStatus"),
+            BloodType = Opt(row, "BloodType"),
+            Allergies = Opt(row, "Allergies"),
+            TempID = Opt(row, "TempID"),
+            IsUnknownPatient = row.Table.Columns.Contains("IsUnknownPatient") && row["IsUnknownPatient"] != DBNull.Value
+                        && Convert.ToBoolean(row["IsUnknownPatient"]),
             IsActive = row.Table.Columns.Contains("IsActive") && row["IsActive"] != DBNull.Value
                         ? Convert.ToBoolean(row["IsActive"]) : true
         };
