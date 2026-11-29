@@ -17,14 +17,16 @@ namespace UI
         {
             "tblUsers", "tblPatients", "tblRooms", "tblRoomAssignments", "tblRoomTypes", "tblDepartmentTypes",
             "tblDiagnosisCodes", "tblDrugCategories", "tblAuditLog", "tblAdmissions", "tblServices",
-            "tblAdmissionCharges", "tblBills", "tblBillItems", "tblPayments"
+            "tblAdmissionCharges", "tblBills", "tblBillItems", "tblPayments",
+            "tblBeds", "tblCompanions", "tblDiagnoses", "tblDischargeRecords", "tblSettings"
         };
 
         private static readonly string[] RequiredProcedures =
         {
             "usp_tblUsers_GetByEmail", "usp_tblPatients_GetAll", "usp_tblRooms_GetAll",
             "usp_tblAdmissions_Admit", "usp_tblServices_GetAll", "usp_tblAdmissionCharges_Add",
-            "usp_tblBills_Generate", "usp_tblPayments_Post", "usp_Report_BillingSummary", "usp_Dashboard_Counts"
+            "usp_tblBills_Generate", "usp_tblPayments_Post", "usp_Report_BillingSummary", "usp_Dashboard_Counts",
+            "usp_tblBeds_EnsureForRoom", "usp_tblSettings_Get"
         };
 
         // Demo accounts for the defense. They are created when missing and, if they already exist, their
@@ -67,7 +69,7 @@ namespace UI
                 if (missing.Count > 0)
                     return Fail("The database is not fully set up. Missing: " + string.Join(", ", missing.Take(8)) +
                                 (missing.Count > 8 ? $" and {missing.Count - 8} more" : "") +
-                                ".\n\nPublish the DB project to your database, then start the app again.", showMessage);
+                                ".\n\nFor an existing database run DB\\Migration\\Migration_001_SchemaSupport.sql in SQL Server Management Studio (it keeps all data and can be re-run), or publish the DB project to a new database, then start the app again.", showMessage);
 
                 EnsureDemoUsers(conn);
                 return true;

@@ -1,4 +1,4 @@
-﻿CREATE PROCEDURE dbo.usp_tblAdmissions_Discharge
+CREATE PROCEDURE dbo.usp_tblAdmissions_Discharge
     @AdmissionID      INT,
     @DischargeSummary NVARCHAR(1000) = NULL,
     @DischargedBy     NVARCHAR(200)  = NULL
@@ -42,6 +42,24 @@ BEGIN
             DischargeSummary = @DischargeSummary,
             UpdatedAt = SYSUTCDATETIME()
         WHERE AdmissionID = @AdmissionID;
+
+        -- free the bed (the admission keeps its BedID as history)
+        UPDATE b SET Status = N'Available', UpdatedAt = SYSUTCDATETIME()
+        FROM dbo.tblBeds b
+        JOIN dbo.tblAdmissions a ON a.BedID = b.BedID
+        WHERE a.AdmissionID = @AdmissionID AND b.Status = N'Occupied';
+
+        -- permanent discharge record
+        IF NOT EXISTS (SELECT 1 FROM dbo.tblDischargeRecords WHERE AdmissionID = @AdmissionID)
+            INSERT INTO dbo.tblDischargeRecords
+                (AdmissionID, PatientID, DischargeDate, DischargeSummary, BillID, AgreementID, SettledInFull, DischargedBy)
+            SELECT a.AdmissionID, a.PatientID, a.DischargeDate, a.DischargeSummary,
+                   (SELECT TOP (1) BillID FROM dbo.tblBills WHERE AdmissionID = a.AdmissionID AND Status <> N'Voided' ORDER BY BillID DESC),
+                   (SELECT TOP (1) AgreementID FROM dbo.tblDischargeAgreements WHERE AdmissionID = a.AdmissionID ORDER BY AgreementID DESC),
+                   CASE WHEN EXISTS (SELECT 1 FROM dbo.tblBills WHERE AdmissionID = a.AdmissionID AND Status = N'Paid') THEN 1 ELSE 0 END,
+                   @DischargedBy
+            FROM dbo.tblAdmissions a
+            WHERE a.AdmissionID = @AdmissionID;
 
         COMMIT TRANSACTION;
     END TRY

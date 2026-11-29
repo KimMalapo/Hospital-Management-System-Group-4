@@ -5,7 +5,8 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT PatientID, FirstName, LastName, DateOfBirth, Gender,
-           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt
+           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt,
+           MiddleName, CivilStatus, BloodType, Allergies, TempID
     FROM   dbo.tblPatients
     WHERE  IsActive = 1
     ORDER  BY LastName, FirstName;
@@ -18,7 +19,8 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT PatientID, FirstName, LastName, DateOfBirth, Gender,
-           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt
+           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt,
+           MiddleName, CivilStatus, BloodType, Allergies, TempID
     FROM   dbo.tblPatients
     WHERE  PatientID = @PatientID;
 END
@@ -31,7 +33,8 @@ BEGIN
     SET NOCOUNT ON;
     SET @SearchTerm = ISNULL(@SearchTerm, N'');
     SELECT PatientID, FirstName, LastName, DateOfBirth, Gender,
-           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt
+           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt,
+           MiddleName, CivilStatus, BloodType, Allergies, TempID
     FROM   dbo.tblPatients
     WHERE  IsActive = 1
       AND  (
@@ -53,7 +56,11 @@ CREATE PROCEDURE dbo.usp_tblPatients_Create
     @ContactNumber NVARCHAR(30)   = NULL,
     @Address       NVARCHAR(400)  = NULL,
     @Email         NVARCHAR(200)  = NULL,
-    @IsUnknownPatient BIT         = 0
+    @IsUnknownPatient BIT         = 0,
+    @MiddleName    NVARCHAR(100)  = NULL,
+    @CivilStatus   NVARCHAR(30)   = NULL,
+    @BloodType     NVARCHAR(5)    = NULL,
+    @Allergies     NVARCHAR(400)  = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -69,9 +76,11 @@ BEGIN
         END
 
         INSERT INTO dbo.tblPatients
-            (FirstName, LastName, DateOfBirth, Gender, ContactNumber, Address, Email, IsUnknownPatient)
+            (FirstName, MiddleName, LastName, DateOfBirth, Gender, ContactNumber, Address, Email,
+             CivilStatus, BloodType, Allergies, IsUnknownPatient)
         VALUES
-            (@FirstName, @LastName, @DateOfBirth, @Gender, @ContactNumber, @Address, @Email, @IsUnknownPatient);
+            (@FirstName, @MiddleName, @LastName, @DateOfBirth, @Gender, @ContactNumber, @Address, @Email,
+             @CivilStatus, @BloodType, @Allergies, @IsUnknownPatient);
 
         SELECT CAST(SCOPE_IDENTITY() AS INT) AS PatientID;
     END TRY
@@ -90,7 +99,11 @@ CREATE PROCEDURE dbo.usp_tblPatients_Update
     @ContactNumber NVARCHAR(30)   = NULL,
     @Address       NVARCHAR(400)  = NULL,
     @Email         NVARCHAR(200)  = NULL,
-    @IsUnknownPatient BIT         = 0
+    @IsUnknownPatient BIT         = 0,
+    @MiddleName    NVARCHAR(100)  = NULL,
+    @CivilStatus   NVARCHAR(30)   = NULL,
+    @BloodType     NVARCHAR(5)    = NULL,
+    @Allergies     NVARCHAR(400)  = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -114,6 +127,11 @@ BEGIN
                Address       = @Address,
                Email         = @Email,
                IsUnknownPatient = @IsUnknownPatient,
+               -- a screen that does not send these keeps what is stored
+               MiddleName    = COALESCE(@MiddleName, MiddleName),
+               CivilStatus   = COALESCE(@CivilStatus, CivilStatus),
+               BloodType     = COALESCE(@BloodType, BloodType),
+               Allergies     = COALESCE(@Allergies, Allergies),
                UpdatedAt     = SYSUTCDATETIME()
         WHERE  PatientID = @PatientID;
 
@@ -162,7 +180,8 @@ BEGIN
     SET NOCOUNT ON;
     SET @SearchTerm = ISNULL(@SearchTerm, N'');
     SELECT PatientID, FirstName, LastName, DateOfBirth, Gender,
-           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt
+           ContactNumber, Address, Email, IsUnknownPatient, IsActive, CreatedAt, UpdatedAt,
+           MiddleName, CivilStatus, BloodType, Allergies, TempID
     FROM   dbo.tblPatients
     WHERE  IsActive = 0
       AND  (

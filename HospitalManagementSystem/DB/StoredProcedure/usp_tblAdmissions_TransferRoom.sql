@@ -1,4 +1,4 @@
-﻿CREATE PROCEDURE dbo.usp_tblAdmissions_TransferRoom
+CREATE PROCEDURE dbo.usp_tblAdmissions_TransferRoom
     @AdmissionID   INT,
     @ToRoomNo      NVARCHAR(20),
     @ToBedNo       NVARCHAR(20)  = NULL,
@@ -43,7 +43,35 @@ BEGIN
             WHERE RoomNo = @ToRoomNo AND BedNo = @ToBedNo AND DischargeDate IS NULL AND AssignmentID <> @OldAssignmentID)
             RAISERROR(N'Selected bed is already occupied.', 16, 1);
 
+        -- Beds: pick the destination bed (the chosen one, or the first free one) and check it is free
+        EXEC dbo.usp_tblBeds_EnsureForRoom @RoomNo = @ToRoomNo;
+        DECLARE @NewBedID INT;
+        IF @ToBedNo IS NOT NULL
+        BEGIN
+            SELECT @NewBedID = BedID FROM dbo.tblBeds WITH (UPDLOCK, HOLDLOCK)
+            WHERE RoomNo = @ToRoomNo AND BedNo = @ToBedNo AND IsActive = 1;
+            IF @NewBedID IS NULL
+                RAISERROR(N'The selected bed does not belong to the destination room.', 16, 1);
+            IF EXISTS (SELECT 1 FROM dbo.tblBeds WHERE BedID = @NewBedID AND Status <> N'Available')
+                RAISERROR(N'The selected bed is not available.', 16, 1);
+        END
+        ELSE
+        BEGIN
+            SELECT TOP (1) @NewBedID = BedID, @ToBedNo = BedNo
+            FROM dbo.tblBeds WITH (UPDLOCK, HOLDLOCK)
+            WHERE RoomNo = @ToRoomNo AND IsActive = 1 AND Status = N'Available'
+              AND NOT EXISTS (SELECT 1 FROM dbo.tblRoomAssignments ra
+                              WHERE ra.RoomNo = @ToRoomNo AND ra.BedNo = tblBeds.BedNo AND ra.DischargeDate IS NULL)
+            ORDER BY BedID;
+        END
+
         DECLARE @Now DATETIME2(0) = SYSUTCDATETIME();
+
+        -- the old bed is free again
+        UPDATE b SET Status = N'Available', UpdatedAt = @Now
+        FROM dbo.tblBeds b
+        JOIN dbo.tblAdmissions a ON a.BedID = b.BedID
+        WHERE a.AdmissionID = @AdmissionID AND b.Status = N'Occupied';
 
         UPDATE dbo.tblRoomAssignments SET DischargeDate = @Now WHERE AssignmentID = @OldAssignmentID;
         UPDATE dbo.tblRooms
@@ -62,7 +90,9 @@ BEGIN
             UpdatedAt = @Now
         WHERE RoomNo = @ToRoomNo AND Status IN (N'Available', N'Occupied');
 
-        UPDATE dbo.tblAdmissions SET AssignmentID = @NewAssignmentID, UpdatedAt = @Now WHERE AdmissionID = @AdmissionID;
+        UPDATE dbo.tblAdmissions SET AssignmentID = @NewAssignmentID, BedID = @NewBedID, UpdatedAt = @Now WHERE AdmissionID = @AdmissionID;
+        IF @NewBedID IS NOT NULL
+            UPDATE dbo.tblBeds SET Status = N'Occupied', UpdatedAt = @Now WHERE BedID = @NewBedID;
 
         INSERT INTO dbo.tblRoomTransfers (AdmissionID, PatientID, FromRoomNo, FromBedNo, ToRoomNo, ToBedNo, Reason, TransferredBy, TransferDate)
         VALUES (@AdmissionID, @PatientID, @FromRoomNo, @FromBedNo, @ToRoomNo, @ToBedNo, @Reason, @TransferredBy, @Now);

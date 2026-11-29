@@ -4,3 +4,4 @@
 :r .\Seed\Seed_Lookups.sql
 :r .\Seed\Seed_Services.sql
 :r .\Seed\Seed_Demo.sql
+:r .\Seed\Seed_Core.sql
