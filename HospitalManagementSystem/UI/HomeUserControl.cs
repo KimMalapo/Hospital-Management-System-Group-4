@@ -20,7 +20,7 @@ namespace UI
             Load += (_, _) => ShowDashboardCounts();
         }
 
-        // Four number cards between the welcome box and the module cards.
+        // Three number cards between the welcome box and the module cards.
         private void ShowDashboardCounts()
         {
             try
@@ -30,8 +30,7 @@ namespace UI
                 {
                     ("Active admissions", counts.ActiveAdmissions.ToString()),
                     ("Available rooms", counts.AvailableRooms.ToString()),
-                    ("Unpaid bills", counts.UnpaidBills.ToString()),
-                    ("Collected today", counts.TodaysCollections.ToString("₱#,##0.00"))
+                    ("Unpaid bills", counts.UnpaidBills.ToString())
                 };
 
                 const int left = 49, top = 285, height = 72, gap = 20, total = 1393;

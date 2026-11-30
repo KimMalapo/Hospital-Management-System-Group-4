@@ -173,6 +173,9 @@ public sealed partial class ActiveAdmissionsUserControl : UserControl
 
         if (colName == "MedCert")
         {
+            using var form = new MedicalCertificateForm(admissionId);
+            form.ShowDialog(FindForm());
+            return;
         }
 
         var action = colName switch

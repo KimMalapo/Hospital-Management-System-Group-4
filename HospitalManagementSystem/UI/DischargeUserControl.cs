@@ -226,6 +226,9 @@ public sealed partial class DischargeUserControl : UserControl
             UIHelper.ShowWarning("Select an admission first.", "Medical Certificate");
             return;
         }
+
+        using var form = new MedicalCertificateForm(admissionId);
+        form.ShowDialog(FindForm());
     }
 
     private void BtnPrintRecord_Click(object? sender, EventArgs e)
