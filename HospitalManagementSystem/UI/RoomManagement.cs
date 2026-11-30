@@ -1,4 +1,5 @@
-﻿using System.Data;
+﻿
+using System.Data;
 using System.Text;
 using Microsoft.Data.SqlClient;
 using BusinessLogic;
@@ -16,7 +17,9 @@ namespace UI
         {
             InitializeComponent();
             UITheme.Apply(this);
+
             var cs = Config.GetConnectionString();
+
             if (!string.IsNullOrWhiteSpace(cs))
             {
                 _service = new RoomService(cs);
@@ -32,16 +35,20 @@ namespace UI
         }
 
         // The four parallel lists that together show one room per row.
-        private ListView[] RoomLists => new[] { listRoomNo, listType, listRate, listStatus };
+        private ListView[] RoomLists =>
+            new[] { listRoomNo, listType, listRate, listStatus };
 
-        private static string PendingRoomsFile => Path.Combine(Path.GetTempPath(), "HMS_pending_rooms.txt");
+        private static string PendingRoomsFile =>
+            Path.Combine(Path.GetTempPath(), "HMS_pending_rooms.txt");
 
         // Read room list
         public DataTable LoadRooms(string sql = "SELECT * FROM dbo.tblRoomTypes")
         {
             try
             {
-                return _service != null ? _service.GetRooms(sql) : new DataTable();
+                return _service != null
+                    ? _service.GetRooms(sql)
+                    : new DataTable();
             }
             catch (Exception logEx)
             {
@@ -53,7 +60,7 @@ namespace UI
         // Create a room record using parameterized insert SQL
         public int CreateRoom(string insertSql, params SqlParameter[] parameters)
         {
-            // If service is not available, persist the operation to a temp file for later reconciliation
+            // If service is not available, persist the operation to a temp file for later reconciliation.
             if (_service == null)
                 return SaveToTempFile(insertSql, parameters) ? 1 : 0;
 
@@ -63,8 +70,11 @@ namespace UI
             }
             catch (Exception ex)
             {
-                // On DB errors (connection, etc.) fall back to writing the pending operation to a temp file
-                Logger.Error("RoomManagement.CreateRoom: database error, saving to temp file", ex);
+                // On DB errors, fall back to writing the pending operation to a temp file.
+                Logger.Error(
+                    "RoomManagement.CreateRoom: database error, saving to temp file",
+                    ex);
+
                 SaveToTempFile(insertSql, parameters);
                 return 1;
             }
@@ -75,8 +85,10 @@ namespace UI
             try
             {
                 var sb = new StringBuilder();
+
                 sb.AppendLine("=== " + DateTime.UtcNow.ToString("o") + " ===");
                 sb.AppendLine(sql);
+
                 if (parameters != null)
                 {
                     foreach (var p in parameters)
@@ -84,7 +96,9 @@ namespace UI
                         sb.AppendLine($"{p.ParameterName}={p.Value}");
                     }
                 }
+
                 sb.AppendLine();
+
                 File.AppendAllText(PendingRoomsFile, sb.ToString());
                 return true;
             }
@@ -107,7 +121,8 @@ namespace UI
         {
             try
             {
-                foreach (var list in RoomLists) list.Items.Clear();
+                foreach (var list in RoomLists)
+                    list.Items.Clear();
 
                 if (_service != null)
                     LoadRoomRowsFromDatabase();
@@ -116,14 +131,16 @@ namespace UI
             }
             catch (Exception logEx)
             {
-                // ignore refresh errors to avoid crashing UI
+                // Ignore refresh errors to avoid crashing the UI.
                 Logger.Error("RoomManagement.RefreshRoomList failed", logEx);
             }
         }
 
         private void LoadRoomRowsFromDatabase()
         {
-            var rooms = LoadRooms("SELECT RoomNo, Type, Rate, Status FROM dbo.tblRooms");
+            var rooms = LoadRooms(
+                "SELECT RoomNo, Type, Rate, Status FROM dbo.tblRooms");
+
             foreach (DataRow r in rooms.Rows)
             {
                 AddRoomRow(
@@ -134,35 +151,68 @@ namespace UI
             }
         }
 
-        // No DB - show pending entries from temp file if any
+        // No DB - show pending entries from temp file if any.
         private void LoadRoomRowsFromTempFile()
         {
-            if (!File.Exists(PendingRoomsFile)) return;
+            if (!File.Exists(PendingRoomsFile))
+                return;
 
             var content = File.ReadAllText(PendingRoomsFile);
-            var blocks = content.Split(new string[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+
+            var blocks = content.Split(
+                new string[] { "\r\n\r\n", "\n\n" },
+                StringSplitOptions.RemoveEmptyEntries);
+
             foreach (var block in blocks)
             {
-                // look for parameter lines like @roomNo=, @type=, @rate=, @status=
-                string? room = null, type = null, rate = null, status = null;
-                var lines = block.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                // Look for parameter lines like @roomNo=, @type=, @rate=, @status=.
+                string? room = null;
+                string? type = null;
+                string? rate = null;
+                string? status = null;
+
+                var lines = block.Split(
+                    new[] { '\r', '\n' },
+                    StringSplitOptions.RemoveEmptyEntries);
+
                 foreach (var line in lines)
                 {
                     var idx = line.IndexOf('=');
-                    if (idx <= 0) continue;
+
+                    if (idx <= 0)
+                        continue;
+
                     var key = line.Substring(0, idx).Trim();
                     var val = line.Substring(idx + 1).Trim();
+
                     switch (key.ToLowerInvariant())
                     {
-                        case "@roomno": room = val; break;
-                        case "@type": type = val; break;
-                        case "@rate": rate = val; break;
-                        case "@status": status = val; break;
+                        case "@roomno":
+                            room = val;
+                            break;
+
+                        case "@type":
+                            type = val;
+                            break;
+
+                        case "@rate":
+                            rate = val;
+                            break;
+
+                        case "@status":
+                            status = val;
+                            break;
                     }
                 }
 
                 if (!string.IsNullOrWhiteSpace(room))
-                    AddRoomRow(room, type ?? string.Empty, rate ?? string.Empty, status ?? string.Empty);
+                {
+                    AddRoomRow(
+                        room,
+                        type ?? string.Empty,
+                        rate ?? string.Empty,
+                        status ?? string.Empty);
+                }
             }
         }
 
@@ -170,30 +220,52 @@ namespace UI
         {
             try
             {
-                var roomNo = Interaction.InputBox("Enter Room No:", "Add Room", "");
-                if (string.IsNullOrWhiteSpace(roomNo)) return;
+                string roomNo = Interaction.InputBox(
+                    "Enter Room No:",
+                    "Add Room",
+                    "");
 
-                var type = Interaction.InputBox("Enter Room Type:", "Add Room", "");
-                if (string.IsNullOrWhiteSpace(type)) return;
+                if (string.IsNullOrWhiteSpace(roomNo))
+                    return;
 
-                var rate = Interaction.InputBox("Enter Rate:", "Add Room", "0");
-                var status = Interaction.InputBox("Enter Status (e.g. Available/Occupied):", "Add Room", "Available");
+                string type = Interaction.InputBox(
+                    "Enter Room Type:",
+                    "Add Room",
+                    "");
 
-                var sql = "INSERT INTO dbo.tblRooms (RoomNo, Type, Rate, Status) VALUES (@roomNo, @type, @rate, @status)";
-                var rows = CreateRoom(sql,
+                if (string.IsNullOrWhiteSpace(type))
+                    return;
+
+                string rate = Interaction.InputBox(
+                    "Enter Rate:",
+                    "Add Room",
+                    "0");
+
+                string status = Interaction.InputBox(
+                    "Enter Status (Available/Occupied):",
+                    "Add Room",
+                    "Available");
+
+                string sql = @"INSERT INTO dbo.tblRooms
+                    (RoomNo, Type, Rate, Status)
+                    VALUES (@roomNo, @type, @rate, @status)";
+
+                int rows = CreateRoom(
+                    sql,
                     new SqlParameter("@roomNo", roomNo),
                     new SqlParameter("@type", type),
-                    new SqlParameter("@rate", rate),
+                    new SqlParameter("@rate", decimal.Parse(rate)),
                     new SqlParameter("@status", status)
                 );
 
                 if (rows > 0)
                 {
                     UIHelper.ShowInfo("Room added.", "Success");
+
                     if (_service != null)
                         RefreshRoomList();
                     else
-                        AddRoomRow(roomNo, type, rate, status); // show the pending entry immediately
+                        AddRoomRow(roomNo, type, rate, status);
                 }
                 else
                 {
@@ -203,7 +275,9 @@ namespace UI
             catch (Exception ex)
             {
                 Logger.Error("RoomManagement: Error adding room", ex);
-                UIHelper.ShowError("Error adding room: " + ex.Message, "Error");
+                UIHelper.ShowError(
+                    "Error adding room: " + ex.Message,
+                    "Error");
             }
         }
 
@@ -213,21 +287,52 @@ namespace UI
             {
                 if (listRoomNo.SelectedItems.Count == 0)
                 {
-                    UIHelper.ShowWarning("Select a room from the Room No. list to edit.", "Validation");
+                    UIHelper.ShowWarning(
+                        "Select a room from the Room No. list to edit.",
+                        "Validation");
+
                     return;
                 }
 
                 var selectedIndex = listRoomNo.SelectedItems[0].Index;
                 var selected = listRoomNo.SelectedItems[0].Text;
-                var currentType = listType.Items.Count > selectedIndex ? listType.Items[selectedIndex].Text : string.Empty;
-                var currentRate = listRate.Items.Count > selectedIndex ? listRate.Items[selectedIndex].Text : "0";
-                var currentStatus = listStatus.Items.Count > selectedIndex ? listStatus.Items[selectedIndex].Text : string.Empty;
 
-                var type = Interaction.InputBox("Edit Room Type:", "Edit Room", currentType);
-                var rate = Interaction.InputBox("Edit Rate:", "Edit Room", currentRate);
-                var status = Interaction.InputBox("Edit Status:", "Edit Room", currentStatus);
-                var sql = "UPDATE dbo.tblRooms SET Type=@type, Rate=@rate, Status=@status WHERE RoomNo=@roomNo";
-                var rows = CreateRoom(sql,
+                var currentType =
+                    listType.Items.Count > selectedIndex
+                        ? listType.Items[selectedIndex].Text
+                        : string.Empty;
+
+                var currentRate =
+                    listRate.Items.Count > selectedIndex
+                        ? listRate.Items[selectedIndex].Text
+                        : "0";
+
+                var currentStatus =
+                    listStatus.Items.Count > selectedIndex
+                        ? listStatus.Items[selectedIndex].Text
+                        : string.Empty;
+
+                var type = Interaction.InputBox(
+                    "Edit Room Type:",
+                    "Edit Room",
+                    currentType);
+
+                var rate = Interaction.InputBox(
+                    "Edit Rate:",
+                    "Edit Room",
+                    currentRate);
+
+                var status = Interaction.InputBox(
+                    "Edit Status:",
+                    "Edit Room",
+                    currentStatus);
+
+                var sql = @"UPDATE dbo.tblRooms
+                    SET Type=@type, Rate=@rate, Status=@status
+                    WHERE RoomNo=@roomNo";
+
+                var rows = CreateRoom(
+                    sql,
                     new SqlParameter("@type", type),
                     new SqlParameter("@rate", rate),
                     new SqlParameter("@status", status),
@@ -237,14 +342,22 @@ namespace UI
                 if (rows > 0)
                 {
                     UIHelper.ShowInfo("Room updated.", "Success");
+
                     if (_service != null)
+                    {
                         RefreshRoomList();
+                    }
                     else
                     {
-                        // update the visible lists for the pending entry
-                        if (listType.Items.Count > selectedIndex) listType.Items[selectedIndex].Text = type;
-                        if (listRate.Items.Count > selectedIndex) listRate.Items[selectedIndex].Text = rate;
-                        if (listStatus.Items.Count > selectedIndex) listStatus.Items[selectedIndex].Text = status;
+                        // Update the visible lists for the pending entry.
+                        if (listType.Items.Count > selectedIndex)
+                            listType.Items[selectedIndex].Text = type;
+
+                        if (listRate.Items.Count > selectedIndex)
+                            listRate.Items[selectedIndex].Text = rate;
+
+                        if (listStatus.Items.Count > selectedIndex)
+                            listStatus.Items[selectedIndex].Text = status;
                     }
                 }
                 else
@@ -255,7 +368,9 @@ namespace UI
             catch (Exception ex)
             {
                 Logger.Error("RoomManagement: Error updating room", ex);
-                UIHelper.ShowError("Error updating room: " + ex.Message, "Error");
+                UIHelper.ShowError(
+                    "Error updating room: " + ex.Message,
+                    "Error");
             }
         }
 
@@ -265,30 +380,52 @@ namespace UI
             {
                 if (listRoomNo.SelectedItems.Count == 0)
                 {
-                    UIHelper.ShowInfo("Please select a room to delete.", "Information");
+                    UIHelper.ShowInfo(
+                        "Please select a room to delete.",
+                        "Information");
+
                     return;
                 }
 
                 var selectedIndex = listRoomNo.SelectedItems[0].Index;
                 var selected = listRoomNo.SelectedItems[0].Text;
 
-                var confirm = MessageBox.Show($"Are you sure you want to delete room '{selected}'?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                if (confirm != DialogResult.Yes) return;
+                var confirm = MessageBox.Show(
+                    $"Are you sure you want to delete room '{selected}'?",
+                    "Confirm Delete",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (confirm != DialogResult.Yes)
+                    return;
 
                 if (_service == null)
                 {
-                    // fallback - write delete SQL to temp file for later reconciliation
+                    // Fallback - write delete SQL to temp file for later reconciliation.
                     var sql = "DELETE FROM dbo.tblRooms WHERE RoomNo = @roomNo";
-                    SaveToTempFile(sql, new SqlParameter[] { new SqlParameter("@roomNo", selected) });
-                    UIHelper.ShowInfo("Delete recorded for later execution (no DB connection).", "Info");
+
+                    SaveToTempFile(
+                        sql,
+                        new SqlParameter[]
+                        {
+                            new SqlParameter("@roomNo", selected)
+                        });
+
+                    UIHelper.ShowInfo(
+                        "Delete recorded for later execution (no DB connection).",
+                        "Info");
+
                     foreach (var list in RoomLists)
                     {
-                        if (list.Items.Count > selectedIndex) list.Items.RemoveAt(selectedIndex);
+                        if (list.Items.Count > selectedIndex)
+                            list.Items.RemoveAt(selectedIndex);
                     }
+
                     return;
                 }
 
                 var rows = _service.DeleteRoom(selected);
+
                 if (rows > 0)
                 {
                     UIHelper.ShowInfo("Room deleted.", "Success");
@@ -302,7 +439,9 @@ namespace UI
             catch (Exception ex)
             {
                 Logger.Error("RoomManagement: Error deleting room", ex);
-                UIHelper.ShowError("Error deleting room: " + ex.Message, "Error");
+                UIHelper.ShowError(
+                    "Error deleting room: " + ex.Message,
+                    "Error");
             }
         }
 
@@ -311,42 +450,64 @@ namespace UI
             try
             {
                 var searchTerm = txtSearch.Text.Trim();
+
                 if (string.IsNullOrWhiteSpace(searchTerm))
                 {
-                    UIHelper.ShowWarning("Please enter a search term (Code or Name).", "Validation");
+                    UIHelper.ShowWarning(
+                        "Please enter a search term (Code or Name).",
+                        "Validation");
+
                     return;
                 }
 
                 if (_lookupService == null)
                 {
-                    UIHelper.ShowError("Search is not available without a database connection.", "Error");
+                    UIHelper.ShowError(
+                        "Search is not available without a database connection.",
+                        "Error");
+
                     return;
                 }
 
-                // Search in tblRoomTypes lookup table
+                // Search in tblRoomTypes lookup table.
                 var results = _lookupService.Search("RoomTypes", searchTerm);
 
                 if (results.Count == 0)
                 {
-                    UIHelper.ShowInfo("No matching records found.", "Search Results");
+                    UIHelper.ShowInfo(
+                        "No matching records found.",
+                        "Search Results");
+
                     return;
                 }
 
-                foreach (var list in RoomLists) list.Items.Clear();
+                foreach (var list in RoomLists)
+                    list.Items.Clear();
 
                 foreach (var item in results)
                 {
-                    AddRoomRow(item.Code ?? string.Empty, item.Name ?? string.Empty,
-                        item.Status ?? string.Empty, item.Notes ?? string.Empty);
+                    AddRoomRow(
+                        item.Code ?? string.Empty,
+                        item.Name ?? string.Empty,
+                        item.Status ?? string.Empty,
+                        item.Notes ?? string.Empty);
                 }
 
-                UIHelper.ShowInfo($"Found {results.Count} matching record(s).", "Search Results");
+                UIHelper.ShowInfo(
+                    $"Found {results.Count} matching record(s).",
+                    "Search Results");
             }
             catch (Exception ex)
             {
                 Logger.Error("RoomManagement: Error during search", ex);
-                UIHelper.ShowError("Error during search: " + ex.Message, "Error");
+                UIHelper.ShowError(
+                    "Error during search: " + ex.Message,
+                    "Error");
             }
+        }
+
+        private void listRoomNo_SelectedIndexChanged(object sender, EventArgs e)
+        {
         }
     }
 }

@@ -110,19 +110,9 @@
             txtSearch.Font = new Font("Segoe UI", 12F);
             txtSearch.Location = new Point(220, 70);
             txtSearch.Name = "txtSearch";
+            txtSearch.PlaceholderText = "Enter Code or Name to search...";
             txtSearch.Size = new Size(300, 34);
             txtSearch.TabIndex = 20;
-            txtSearch.PlaceholderText = "Enter Code or Name to search...";
-            // 
-            // labelSearch
-            // 
-            labelSearch.AutoSize = true;
-            labelSearch.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            labelSearch.Location = new Point(12, 70);
-            labelSearch.Name = "labelSearch";
-            labelSearch.Size = new Size(73, 28);
-            labelSearch.TabIndex = 21;
-            labelSearch.Text = "Search:";
             // 
             // listRoomNo
             // 
@@ -131,6 +121,7 @@
             listRoomNo.Size = new Size(151, 308);
             listRoomNo.TabIndex = 13;
             listRoomNo.UseCompatibleStateImageBehavior = false;
+            listRoomNo.SelectedIndexChanged += listRoomNo_SelectedIndexChanged;
             // 
             // listType
             // 
@@ -187,6 +178,16 @@
             btnDelete.TabIndex = 19;
             btnDelete.Text = "DELETE";
             btnDelete.UseVisualStyleBackColor = true;
+            // 
+            // labelSearch
+            // 
+            labelSearch.AutoSize = true;
+            labelSearch.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            labelSearch.Location = new Point(12, 70);
+            labelSearch.Name = "labelSearch";
+            labelSearch.Size = new Size(80, 28);
+            labelSearch.TabIndex = 21;
+            labelSearch.Text = "Search:";
             // 
             // RoomManagement
             // 

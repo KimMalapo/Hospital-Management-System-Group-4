@@ -33,6 +33,19 @@ public partial class PatientMaintenanceUserControl : UserControl
         {
             UIHelper.HandleDatabaseError(ex, "loading patient maintenance");
         }
+
+        private void txtContactNo_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtContactNo_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+            }
+        }
     }
 
     private void LoadPatients()

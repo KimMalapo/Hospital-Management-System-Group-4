@@ -1,4 +1,9 @@
-﻿using BusinessLogic;
+﻿
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
+using BusinessLogic;
 using Model;
 
 namespace UI
@@ -36,7 +41,10 @@ namespace UI
                 cbGender.Items.AddRange(new object[] { "Male", "Female", "Other" });
                 cbGender.SelectedIndex = 0;
             }
-            catch (Exception logEx) { Logger.Error("PatientInformationMaintenance: could not populate gender list", logEx); }
+            catch (Exception logEx)
+            {
+                Logger.Error("PatientInformationMaintenance: could not populate gender list", logEx);
+            }
         }
 
         private void BtnAdd_Click(object? sender, EventArgs e)
@@ -48,6 +56,7 @@ namespace UI
                 UIHelper.ShowWarning("Enter a valid age between 0 and 150.", "Validation Warning");
                 return;
             }
+
             if (!TryParseName(out var firstName, out var lastName)) return;
 
             if (_service == null)
@@ -84,6 +93,7 @@ namespace UI
                 UIHelper.ShowWarning("Patient ID is required to update a record.", "Validation Warning");
                 return;
             }
+
             if (!TryParseName(out var firstName, out var lastName)) return;
             if (!HasRequiredFields(includePatientId: true)) return;
 
@@ -130,7 +140,11 @@ namespace UI
                 return;
             }
 
-            if (MessageBox.Show("Are you sure you want to delete this patient?", "Confirm Deletion", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (MessageBox.Show(
+                "Are you sure you want to delete this patient?",
+                "Confirm Deletion",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 return;
             }
@@ -167,14 +181,18 @@ namespace UI
         private bool HasRequiredFields(bool includePatientId)
         {
             var fields = new Dictionary<string, string>();
-            if (includePatientId) fields["Patient ID"] = txtPatientID.Text.Trim();
+
+            if (includePatientId)
+                fields["Patient ID"] = txtPatientID.Text.Trim();
+
             fields["Name"] = txtName.Text.Trim();
             fields["Age"] = txtAge.Text.Trim();
             fields["Gender"] = cbGender.SelectedItem?.ToString() ?? string.Empty;
             fields["Address"] = txtAddress.Text.Trim();
             fields["Contact No."] = txtContactNo.Text.Trim();
 
-            if (UIHelper.ValidateFields(fields, out string validationError)) return true;
+            if (UIHelper.ValidateFields(fields, out string validationError))
+                return true;
 
             UIHelper.ShowWarning(validationError, "Validation Warning");
             return false;
@@ -198,16 +216,22 @@ namespace UI
             txtAge.Text = string.Empty;
             txtAddress.Text = string.Empty;
             txtContactNo.Text = string.Empty;
-            if (cbGender.Items.Count > 0) cbGender.SelectedIndex = 0;
+
+            if (cbGender.Items.Count > 0)
+                cbGender.SelectedIndex = 0;
         }
 
         private bool TryParseName(out string firstName, out string lastName)
         {
-            var parts = txtName.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var parts = txtName.Text.Split(
+                ' ',
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
             if (parts.Length < 2)
             {
                 firstName = string.Empty;
                 lastName = string.Empty;
+
                 UIHelper.ShowWarning("Enter both a first name and a last name.", "Validation Warning");
                 txtName.Focus();
                 return false;
@@ -215,7 +239,46 @@ namespace UI
 
             firstName = parts[0];
             lastName = string.Join(' ', parts.Skip(1));
+
             return true;
+        }
+
+        private void txtContactNo_TextChanged(object sender, EventArgs e)
+        {
+        }
+
+        private void txtName_TextChanged(object sender, EventArgs e)
+        {
+            string original = txtName.Text;
+            string cleaned = "";
+
+            foreach (char c in original)
+            {
+                if (!char.IsDigit(c))
+                {
+                    cleaned += c;
+                }
+            }
+
+            if (original != cleaned)
+            {
+                int cursorPosition = txtName.SelectionStart;
+
+                txtName.Text = cleaned;
+
+                txtName.SelectionStart = Math.Min(cursorPosition, cleaned.Length);
+            }
+        }
+
+        private void txtName_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) &&
+                !char.IsLetter(e.KeyChar) &&
+                e.KeyChar != ' ' &&
+                e.KeyChar != '-')
+            {
+                e.Handled = true;
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Data;
+﻿
+using System.Data;
 using BusinessLogic;
 using BusinessLogic.Controllers;
 using Model;
@@ -339,7 +340,12 @@ public sealed partial class AdmissionUserControl : UserControl
         _compOther.Clear();
         _reason.Clear();
         _admitDate.Value = DateTime.Now;
-        if (_compRelation.Items.Count > 0) _compRelation.SelectedIndex = 0;
+
+        _status.Text = string.Empty;
+        LoadPatients(string.Empty);
+
+        if (_compRelation.Items.Count > 0)
+            _compRelation.SelectedIndex = 0;
     }
 
     private sealed record RoomOption(string RoomNo, string Label, int Capacity);
@@ -350,3 +356,5 @@ public sealed class AdmissionCreatedEventArgs(int admissionId, string admissionN
     public int AdmissionId { get; } = admissionId;
     public string AdmissionNo { get; } = admissionNo;
 }
+
+      
