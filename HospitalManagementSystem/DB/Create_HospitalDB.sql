@@ -2657,9 +2657,7 @@ BEGIN
         (SELECT COUNT(*) FROM dbo.tblAdmissions WHERE Status = N'Admitted')                       AS ActiveAdmissions,
         (SELECT COUNT(*) FROM dbo.tblRooms r WHERE r.IsActive = 1 AND r.Status NOT IN (N'Maintenance', N'Reserved')
             AND (SELECT COUNT(*) FROM dbo.tblRoomAssignments a WHERE a.RoomNo = r.RoomNo AND a.DischargeDate IS NULL) < r.Capacity) AS AvailableRooms,
-        (SELECT COUNT(*) FROM dbo.tblBills WHERE Status IN (N'Open', N'PartiallyPaid'))            AS UnpaidBills,
-        (SELECT ISNULL(SUM(Amount), 0) FROM dbo.tblPayments
-          WHERE Status = N'Posted' AND PaymentDate >= CAST(SYSUTCDATETIME() AS DATE))              AS TodaysCollections;
+        (SELECT COUNT(*) FROM dbo.tblBills WHERE Status IN (N'Open', N'PartiallyPaid'))            AS UnpaidBills;
 END
 GO
 

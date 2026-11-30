@@ -12,16 +12,6 @@ namespace UI
 
             btnLogin.MouseEnter += BtnLogin_MouseEnter;
             btnLogin.MouseLeave += BtnLogin_MouseLeave;
-
-            linkRegister.MouseEnter += LinkRegister_MouseEnter;
-            linkRegister.MouseLeave += LinkRegister_MouseLeave;
-            linkRegister.Click += LinkRegister_Click;
-        }
-
-        private void LinkRegister_Click(object? sender, EventArgs e)
-        {
-            using var registerForm = new RegisterForm();
-            registerForm.ShowDialog(this);
         }
 
         private void BtnLogin_MouseEnter(object? sender, EventArgs e) =>
@@ -29,12 +19,6 @@ namespace UI
 
         private void BtnLogin_MouseLeave(object? sender, EventArgs e) =>
             btnLogin.BackColor = Color.FromArgb(52, 110, 245);
-
-        private void LinkRegister_MouseEnter(object? sender, EventArgs e) =>
-            linkRegister.LinkColor = Color.FromArgb(30, 80, 200);
-
-        private void LinkRegister_MouseLeave(object? sender, EventArgs e) =>
-            linkRegister.LinkColor = Color.FromArgb(52, 110, 245);
 
         private void btnLogin_Click(object? sender, EventArgs e)
         {

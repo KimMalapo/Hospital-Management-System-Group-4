@@ -109,7 +109,6 @@ public class ReportService : ServiceBase
                 counts.ActiveAdmissions = RowReader.Int(r, "ActiveAdmissions");
                 counts.AvailableRooms = RowReader.Int(r, "AvailableRooms");
                 counts.UnpaidBills = RowReader.Int(r, "UnpaidBills");
-                counts.TodaysCollections = RowReader.Dec(r, "TodaysCollections");
             }
             return counts;
         });

@@ -35,7 +35,6 @@
             txtPassword = new TextBox();
             btnLogin = new Button();
             btnToggle = new Button();
-            linkRegister = new LinkLabel();
             panelCard = new Panel();
             panelCard.SuspendLayout();
             SuspendLayout();
@@ -125,25 +124,10 @@
             btnToggle.UseVisualStyleBackColor = false;
             btnToggle.Click += btnToggle_Click;
             // 
-            // linkRegister
-            // 
-            linkRegister.ActiveLinkColor = Color.FromArgb(30, 80, 200);
-            linkRegister.AutoSize = true;
-            linkRegister.Font = new Font("Segoe UI", 9.5F);
-            linkRegister.LinkColor = Color.FromArgb(52, 110, 245);
-            linkRegister.Location = new Point(148, 302);
-            linkRegister.Name = "linkRegister";
-            linkRegister.Size = new Size(95, 17);
-            linkRegister.TabIndex = 7;
-            linkRegister.TabStop = true;
-            linkRegister.Text = "Create account";
-            linkRegister.TextAlign = ContentAlignment.MiddleCenter;
-            // 
             // panelCard
             // 
             panelCard.BackColor = Color.White;
             panelCard.Controls.Add(lblTitle);
-            panelCard.Controls.Add(linkRegister);
             panelCard.Controls.Add(lblUsername);
             panelCard.Controls.Add(btnLogin);
             panelCard.Controls.Add(lblPassword);
@@ -152,7 +136,7 @@
             panelCard.Controls.Add(txtPassword);
             panelCard.Location = new Point(35, 30);
             panelCard.Name = "panelCard";
-            panelCard.Size = new Size(392, 355);
+            panelCard.Size = new Size(392, 320);
             panelCard.TabIndex = 8;
             // 
             // LoginForm
@@ -161,7 +145,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(245, 247, 250);
-            ClientSize = new Size(462, 415);
+            ClientSize = new Size(462, 380);
             Controls.Add(panelCard);
             FormBorderStyle = FormBorderStyle.None;
             Margin = new Padding(3, 2, 3, 2);
@@ -183,7 +167,6 @@
         private TextBox txtPassword;
         private Button btnLogin;
         private Button btnToggle;
-        private LinkLabel linkRegister;
         private Panel panelCard;
     }
 }
