@@ -17,6 +17,8 @@ public partial class PatientMaintenanceUserControl : UserControl
     {
         InitializeComponent();
         UITheme.Apply(this);
+        txtContactNo.MaxLength = 11;
+        txtContactNo.KeyPress += txtContactNo_KeyPress;
     }
 
     private void PatientMaintenanceUserControl_Load(object? sender, EventArgs e)
@@ -33,6 +35,7 @@ public partial class PatientMaintenanceUserControl : UserControl
         {
             UIHelper.HandleDatabaseError(ex, "loading patient maintenance");
         }
+    }
 
         private void txtContactNo_TextChanged(object sender, EventArgs e)
         {
@@ -46,7 +49,6 @@ public partial class PatientMaintenanceUserControl : UserControl
                 e.Handled = true;
             }
         }
-    }
 
     private void LoadPatients()
     {
