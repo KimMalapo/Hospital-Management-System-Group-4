@@ -60,6 +60,7 @@
     <Folder Include="Trigger" />
     <Folder Include="StoredProcedure" />
     <Folder Include="Seed" />
+    <Folder Include="Migration" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="Table\dbo.tblAuditLog.sql" />
@@ -102,6 +103,31 @@
     <Build Include="StoredProcedure\usp_tblBills.sql" />
     <Build Include="StoredProcedure\usp_tblPayments.sql" />
     <Build Include="StoredProcedure\usp_reports.sql" />
+    <Build Include="Table\tblRoomTransfers.sql" />
+    <Build Include="Table\tblDischargeAgreements.sql" />
+    <Build Include="Table\tblMedicalCertificates.sql" />
+    <Build Include="StoredProcedure\usp_tblUsers_GetClinicalStaff.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_TransferRoom.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_GetActive.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_GetById.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_GetByPatient.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_Search.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissions_Discharge.sql" />
+    <Build Include="StoredProcedure\usp_tblRoomTransfers_GetByAdmission.sql" />
+    <Build Include="StoredProcedure\usp_tblDischargeAgreements_Create.sql" />
+    <Build Include="StoredProcedure\usp_tblMedicalCertificates_Create.sql" />
+    <Build Include="Table\tblMedications.sql" />
+    <Build Include="Table\tblAdmissionDoctors.sql" />
+    <Build Include="StoredProcedure\usp_tblMedications.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissionDoctors.sql" />
+    <Build Include="Table\dbo.tblBeds.sql" />
+    <Build Include="Table\dbo.tblCompanions.sql" />
+    <Build Include="Table\dbo.tblDiagnoses.sql" />
+    <Build Include="Table\dbo.tblDischargeRecords.sql" />
+    <Build Include="Table\dbo.tblSettings.sql" />
+    <Build Include="StoredProcedure\usp_tblBeds.sql" />
+    <Build Include="StoredProcedure\usp_tblSettings.sql" />
+    <Build Include="StoredProcedure\usp_tblAdmissionRecords.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Script.PostDeployment.sql" />
@@ -111,5 +137,7 @@
     <None Include="Seed\Seed_Lookups.sql" />
     <None Include="Seed\Seed_Services.sql" />
     <None Include="Seed\Seed_Demo.sql" />
+    <None Include="Seed\Seed_Core.sql" />
+    <None Include="Migration\Migration_001_SchemaSupport.sql" />
   </ItemGroup>
 </Project>

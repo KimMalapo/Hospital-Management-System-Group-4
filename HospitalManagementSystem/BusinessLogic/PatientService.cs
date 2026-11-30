@@ -5,6 +5,7 @@ using Model;
 
 namespace BusinessLogic
 {
+    /// <summary>Patients: search, get, add, update, delete.</summary>
     public class PatientService
     {
         private readonly DbExecutor _db;
@@ -24,8 +25,7 @@ namespace BusinessLogic
         {
             var dt = _db.QuerySP("usp_tblPatients_GetById",
                 new SqlParameter("@PatientID", id));
-            if (dt.Rows.Count == 0) return null;
-            return Map(dt.Rows[0]);
+            return dt.Rows.Count == 0 ? null : Map(dt.Rows[0]);
         }
 
         public DataTable Search(string term) =>
@@ -37,14 +37,7 @@ namespace BusinessLogic
             PatientValidator.Validate(p);
             try
             {
-                var result = _db.ExecuteScalarSP("usp_tblPatients_Create",
-                    new SqlParameter("@FirstName", p.FirstName ?? (object)DBNull.Value),
-                    new SqlParameter("@LastName", p.LastName ?? (object)DBNull.Value),
-                    new SqlParameter("@DateOfBirth", p.DateOfBirth ?? (object)DBNull.Value),
-                    new SqlParameter("@Gender", p.Gender ?? (object)DBNull.Value),
-                    new SqlParameter("@ContactNumber", p.ContactNumber ?? (object)DBNull.Value),
-                    new SqlParameter("@Address", p.Address ?? (object)DBNull.Value),
-                    new SqlParameter("@Email", p.Email ?? (object)DBNull.Value));
+                var result = _db.ExecuteScalarSP("usp_tblPatients_Create", PatientParameters(p));
 
                 return result == null ? 0 : Convert.ToInt32(result);
             }
@@ -58,14 +51,7 @@ namespace BusinessLogic
         {
             PatientValidator.Validate(p);
             var result = _db.QuerySP("usp_tblPatients_Update",
-                new SqlParameter("@PatientID", p.PatientID),
-                new SqlParameter("@FirstName", p.FirstName ?? (object)DBNull.Value),
-                new SqlParameter("@LastName", p.LastName ?? (object)DBNull.Value),
-                new SqlParameter("@DateOfBirth", p.DateOfBirth ?? (object)DBNull.Value),
-                new SqlParameter("@Gender", p.Gender ?? (object)DBNull.Value),
-                new SqlParameter("@ContactNumber", p.ContactNumber ?? (object)DBNull.Value),
-                new SqlParameter("@Address", p.Address ?? (object)DBNull.Value),
-                new SqlParameter("@Email", p.Email ?? (object)DBNull.Value));
+                PatientParameters(p).Prepend(new SqlParameter("@PatientID", p.PatientID)).ToArray());
 
             return result.Rows.Count > 0 ? Convert.ToInt32(result.Rows[0]["AffectedRows"]) : 0;
         }
@@ -78,6 +64,40 @@ namespace BusinessLogic
             return result.Rows.Count > 0 ? Convert.ToInt32(result.Rows[0]["AffectedRows"]) : 0;
         }
 
+        /// <summary>Patients that were deactivated (soft-deleted). Optional search text.</summary>
+        public DataTable GetDeleted(string? searchTerm = null) =>
+            _db.QuerySP("usp_tblPatients_GetDeleted",
+                new SqlParameter("@SearchTerm", searchTerm ?? ""));
+
+        /// <summary>Brings a deactivated patient back. Returns 0 if the patient wasn't deactivated.</summary>
+        public int Restore(int id)
+        {
+            var result = _db.QuerySP("usp_tblPatients_Restore",
+                new SqlParameter("@PatientID", id));
+
+            return result.Rows.Count > 0 ? Convert.ToInt32(result.Rows[0]["AffectedRows"]) : 0;
+        }
+
+        // The editable columns; the stored procedures take them by name.
+        private static SqlParameter[] PatientParameters(Patient p) => new[]
+        {
+            new SqlParameter("@FirstName", p.FirstName ?? (object)DBNull.Value),
+            new SqlParameter("@LastName", p.LastName ?? (object)DBNull.Value),
+            new SqlParameter("@DateOfBirth", p.DateOfBirth ?? (object)DBNull.Value),
+            new SqlParameter("@Gender", p.Gender ?? (object)DBNull.Value),
+            new SqlParameter("@ContactNumber", p.ContactNumber ?? (object)DBNull.Value),
+            new SqlParameter("@Address", p.Address ?? (object)DBNull.Value),
+            new SqlParameter("@Email", p.Email ?? (object)DBNull.Value),
+            new SqlParameter("@IsUnknownPatient", p.IsUnknownPatient),
+            new SqlParameter("@MiddleName", p.MiddleName ?? (object)DBNull.Value),
+            new SqlParameter("@CivilStatus", p.CivilStatus ?? (object)DBNull.Value),
+            new SqlParameter("@BloodType", p.BloodType ?? (object)DBNull.Value),
+            new SqlParameter("@Allergies", p.Allergies ?? (object)DBNull.Value)
+        };
+
+        private static string? Opt(DataRow row, string column) =>
+            row.Table.Columns.Contains(column) && row[column] != DBNull.Value ? row[column] as string : null;
+
         private static Patient Map(DataRow row) => new Patient
         {
             PatientID = Convert.ToInt32(row["PatientID"]),
@@ -88,6 +108,13 @@ namespace BusinessLogic
             ContactNumber = row["ContactNumber"] as string,
             Address = row["Address"] as string,
             Email = row["Email"] as string,
+            MiddleName = Opt(row, "MiddleName"),
+            CivilStatus = Opt(row, "CivilStatus"),
+            BloodType = Opt(row, "BloodType"),
+            Allergies = Opt(row, "Allergies"),
+            TempID = Opt(row, "TempID"),
+            IsUnknownPatient = row.Table.Columns.Contains("IsUnknownPatient") && row["IsUnknownPatient"] != DBNull.Value
+                        && Convert.ToBoolean(row["IsUnknownPatient"]),
             IsActive = row.Table.Columns.Contains("IsActive") && row["IsActive"] != DBNull.Value
                         ? Convert.ToBoolean(row["IsActive"]) : true
         };

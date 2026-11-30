@@ -118,6 +118,12 @@ BEGIN
 
         DECLARE @Affected INT = @@ROWCOUNT;
 
+        -- the bed that assignment used is free again
+        UPDATE b SET Status = N'Available', UpdatedAt = SYSUTCDATETIME()
+        FROM   dbo.tblBeds b
+        JOIN   dbo.tblRoomAssignments ra ON ra.RoomNo = b.RoomNo AND ra.BedNo = b.BedNo
+        WHERE  ra.AssignmentID = @TargetID AND b.Status = N'Occupied';
+
         -- Recalculate room status after closing this patient's assignment.
         UPDATE dbo.tblRooms
         SET    Status    = CASE WHEN (SELECT COUNT(*) FROM dbo.tblRoomAssignments
@@ -178,5 +184,22 @@ BEGIN
     WHERE   (@PatientID IS NULL OR a.PatientID = @PatientID)
       AND   (@RoomNo    IS NULL OR a.RoomNo    = @RoomNo)
     ORDER BY a.AdmitDate DESC;
+END
+GO
+
+-- The patients now in a room, one row per occupied bed.
+CREATE PROCEDURE dbo.usp_tblRoomAssignments_GetActiveByRoom
+    @RoomNo NVARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT ra.AssignmentID, ra.RoomNo, ra.BedNo, ra.PatientID,
+           p.LastName + N', ' + p.FirstName AS PatientName,
+           a.AdmissionID, a.AdmissionNo, ra.AdmitDate
+    FROM   dbo.tblRoomAssignments ra
+    JOIN   dbo.tblPatients p ON p.PatientID = ra.PatientID
+    LEFT JOIN dbo.tblAdmissions a ON a.AssignmentID = ra.AssignmentID AND a.Status = N'Admitted'
+    WHERE  ra.RoomNo = @RoomNo AND ra.DischargeDate IS NULL
+    ORDER BY ra.BedNo, ra.AssignmentID;
 END
 GO

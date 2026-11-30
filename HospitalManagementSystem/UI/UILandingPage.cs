@@ -1,8 +1,8 @@
-﻿using System;
-using System.Windows.Forms;
+using BusinessLogic;
 
 namespace UI
 {
+    /// <summary>Main window after login. The left menu swaps the screen on the right.</summary>
     public partial class UILandingPage : Form
     {
         public UILandingPage()
@@ -30,10 +30,7 @@ namespace UI
             ReturnToLogin();
         }
 
-        private void btnHome_Click(object sender, EventArgs e)
-        {
-            UIHelper.ShowView<HomeUserControl>(pnlUCHandler);
-        }
+        private void btnHome_Click(object sender, EventArgs e) => ShowHome();
 
         private void btnAdmission_Click(object sender, EventArgs e)
         {
@@ -42,27 +39,41 @@ namespace UI
             UIHelper.ShowView(pnlUCHandler, view);
         }
 
-        private void btnActiveAdmissions_Click(object sender, EventArgs e)
-        {
-            ShowActiveAdmissions();
-        }
+        // Opens the Payment screen on its own (pick any bill); Billing's "Go to Payment" opens it on that bill.
+        private void btnPayment_Click(object sender, EventArgs e) => ShowPayments();
 
-        private void btnBilling_Click(object sender, EventArgs e)
-        {
-            UIHelper.ShowView(pnlUCHandler, new BillingUserControl());
-        }
+        private void btnActiveAdmissions_Click(object sender, EventArgs e) => ShowActiveAdmissions();
+
+        private void btnBilling_Click(object sender, EventArgs e) =>
+            ShowBilling();
 
         private void UILandingPage_Load(object sender, EventArgs e)
         {
             if (!SessionManager.IsAuthenticated)
             {
-                MessageBox.Show("Your session is no longer valid. Please sign in again.", "Sign-in required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                UIHelper.ShowInfo("Your session is no longer valid. Please sign in again.", "Sign-in required");
                 ReturnToLogin();
                 return;
             }
 
             lblSignedInAs.Text = SessionManager.CurrentEmail ?? "Unknown";
-            UIHelper.ShowView<HomeUserControl>(pnlUCHandler);
+            btnReports.Visible = Permissions.IsAllowed(AppAction.ViewReports); // Admin only
+            ShowHome();
+        }
+
+        // Always show the Home dashboard in the main content panel.
+        private void ShowHome()
+        {
+            var view = new HomeUserControl();
+            view.PatientsRequested += (_, _) => ShowPatients();
+            UIHelper.ShowView(pnlUCHandler, view);
+        }
+
+        // Patient Maintenance is the screen that contains the patient records table.
+        private void ShowPatients()
+        {
+            var view = new PatientMaintenanceUserControl(); 
+            UIHelper.ShowView(pnlUCHandler, view);
         }
 
         private void ReturnToLogin()
@@ -72,30 +83,25 @@ namespace UI
             Close();
         }
 
-        private void btnPatientMaintenance_Click(object sender, EventArgs e)
-        {
-            UIHelper.ShowView<PatientMaintenanceUserControl>(pnlUCHandler);
-        }
+        private void btnPatientMaintenance_Click(object sender, EventArgs e) => ShowPatients();
 
-        private void btnSearch_Click(object sender, EventArgs e)
-        {
+        private void btnSearch_Click(object sender, EventArgs e) =>
             UIHelper.ShowView<UnifiedSearchUserControl>(pnlUCHandler);
-        }
 
-        private void btnMasterData_Click(object sender, EventArgs e)
-        {
+        private void btnMasterData_Click(object sender, EventArgs e) =>
             UIHelper.ShowView<MasterDataUserControl>(pnlUCHandler);
-        }
 
-        private void btnRoom_Click(object sender, EventArgs e)
-        {
+        private void btnReports_Click(object sender, EventArgs e) =>
+            UIHelper.ShowView<ReportsUserControl>(pnlUCHandler);
+
+        private void btnServiceCatalog_Click(object sender, EventArgs e) =>
+            UIHelper.ShowView<ServiceCatalogUserControl>(pnlUCHandler);
+
+        private void btnRoom_Click(object sender, EventArgs e) =>
             UIHelper.ShowView<RoomManagementUserControl>(pnlUCHandler);
-        }
 
-        private void AdmissionUserControl_AdmissionCreated(object? sender, AdmissionCreatedEventArgs e)
-        {
+        private void AdmissionUserControl_AdmissionCreated(object? sender, AdmissionCreatedEventArgs e) =>
             ShowActiveAdmissions();
-        }
 
         private void ShowActiveAdmissions()
         {
@@ -106,22 +112,44 @@ namespace UI
 
         private void ActiveAdmissionsUserControl_ActionRequested(object? sender, ActiveAdmissionActionEventArgs e)
         {
-            if (e.Action == ActiveAdmissionAction.ViewBill)
+            if (e.Action == ActiveAdmissionAction.AddCharges)
             {
-                UIHelper.ShowView(pnlUCHandler, new BillingUserControl(e.AdmissionId));
+                UIHelper.ShowView(pnlUCHandler, new ChargesUserControl(e.AdmissionId));
                 return;
             }
 
-            var action = e.Action switch
+            if (e.Action == ActiveAdmissionAction.ViewBill)
             {
-                ActiveAdmissionAction.AddCharges => "Add charges",
-                ActiveAdmissionAction.ViewBill => "View bill",
-                ActiveAdmissionAction.Discharge => "Discharge",
-                _ => "Continue"
-            };
-            MessageBox.Show(this,
-                $"{action} for admission {e.AdmissionNo} will be available when its workflow screen is implemented.",
-                "Workflow screen not available", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowBilling(e.AdmissionId);
+                return;
+            }
+
+            Form dialog = e.Action == ActiveAdmissionAction.AddCharges
+                ? new AddChargesForm(e.AdmissionId, e.AdmissionNo)
+                : new DischargeForm(e.AdmissionId, e.AdmissionNo);
+
+            using (dialog)
+                dialog.ShowDialog(this);
+
+            // Charges and discharges change the list, so reload it.
+            (sender as ActiveAdmissionsUserControl)?.RefreshAdmissions();
         }
+
+        private void ShowBilling(int? admissionId = null)
+        {
+            var view = admissionId.HasValue
+                ? new BillingUserControl(admissionId.Value)
+                : new BillingUserControl();
+            view.GoToPaymentRequested += (_, e) => ShowPayments(e.BillId);
+            UIHelper.ShowView(pnlUCHandler, view);
+        }
+
+        private void ShowPayments(int? billId = null)
+        {
+            var view = billId.HasValue
+                ? new PaymentUserControl(billId.Value)
+                : new PaymentUserControl();
+            UIHelper.ShowView(pnlUCHandler, view);
+        } 
     }
 }

@@ -1,4 +1,3 @@
-using System;
 using BusinessLogic;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
@@ -8,29 +7,48 @@ namespace UI
     /// <summary>
     /// The single place the app reads configuration from.
     /// Order of precedence for the connection string:
-    ///   1. HMS_CONNECTION_STRING environment variable
-    ///   2. ConnectionStrings__DefaultConnection environment variable
-    ///   3. appsettings.Local.json  (per-machine, git-ignored)
-    ///   4. appsettings.json        (shared defaults)
+    /// 1. HMS_CONNECTION_STRING environment variable
+    /// 2. ConnectionStrings__DefaultConnection environment variable
+    /// 3. appsettings.Local.json (per-machine, git-ignored)
+    /// 4. appsettings.json (shared defaults)
     /// </summary>
     public static class Config
     {
+        public record HospitalInfo(string Name, string Address, string Contact);
+
         private static IConfiguration? _config;
 
-        private static IConfiguration Configuration
+        private static IConfiguration Configuration => _config ??= new ConfigurationBuilder()
+            .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+            .AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true)
+            .AddEnvironmentVariables()
+            .Build();
+
+        public static HospitalInfo GetHospitalInfo()
         {
-            get
+            var section = Configuration.GetSection("Hospital");
+            return new HospitalInfo(
+                // The name stored in the database (tblSettings, key HospitalName) wins; appsettings.json is the fallback.
+                // The fallback is neutral so a wrong name is never printed.
+                Name: GetStoredHospitalName() ?? section["Name"] ?? "Hospital Management System",
+                Address: section["Address"] ?? string.Empty,
+                Contact: section["Contact"] ?? string.Empty
+            );
+        }
+
+        /// <summary>The hospital name saved in the database, or null when it cannot be read.</summary>
+        private static string? GetStoredHospitalName()
+        {
+            try
             {
-                if (_config == null)
-                {
-                    _config = new ConfigurationBuilder()
-                        .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-                        .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-                        .AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true)
-                        .AddEnvironmentVariables()
-                        .Build();
-                }
-                return _config;
+                var name = new SettingsService(GetConnectionString()).GetHospitalName();
+                return string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Config.GetStoredHospitalName failed, using appsettings.json", ex);
+                return null;
             }
         }
 

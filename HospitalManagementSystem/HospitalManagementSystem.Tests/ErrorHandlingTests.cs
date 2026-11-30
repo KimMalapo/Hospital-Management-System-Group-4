@@ -100,7 +100,7 @@ public class ErrorHandlingTests
         PatientValidator.Validate(new Patient
         {
             FirstName = "Ana", LastName = "Reyes", DateOfBirth = new DateTime(1995, 4, 2),
-            ContactNumber = "+63 912 345 6789", Email = "ana@example.com"
+            ContactNumber = "09123456789", Email = "ana@example.com"
         });
     }
 

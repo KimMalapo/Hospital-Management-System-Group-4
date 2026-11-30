@@ -16,17 +16,42 @@ BEGIN
         IF EXISTS (SELECT 1 FROM dbo.tblBills WHERE AdmissionID = @AdmissionID AND Status <> N'Voided')
             RAISERROR(N'A bill already exists for this admission.', 16, 1);
 
-        -- Room charge: rate x days, a started day counts as a full day, minimum 1 day
-        DECLARE @RoomNo NVARCHAR(20), @Rate DECIMAL(10,2), @Days INT;
-        SELECT @RoomNo = r.RoomNo, @Rate = r.Rate
-        FROM   dbo.tblRoomAssignments ra JOIN dbo.tblRooms r ON r.RoomNo = ra.RoomNo
-        WHERE  ra.AssignmentID = @AssignmentID;
+        -- Room charge: every room the patient stayed in is billed at its own rate for the time spent there.
+        -- A started day counts as a full day, minimum 1 day per room. Without a transfer this is one room
+        -- from the admit date until now, the same as before.
+        DECLARE @Now DATETIME2(0) = SYSUTCDATETIME();
+        DECLARE @CurrentRoomNo NVARCHAR(20) =
+            (SELECT ra.RoomNo FROM dbo.tblRoomAssignments ra WHERE ra.AssignmentID = @AssignmentID);
 
-        SET @Days = CASE WHEN SYSUTCDATETIME() <= @AdmitDate THEN 1
-                         ELSE (DATEDIFF(HOUR, @AdmitDate, SYSUTCDATETIME()) + 23) / 24 END;
-        IF @Days < 1 SET @Days = 1;
+        DECLARE @Seg TABLE (RoomNo NVARCHAR(20), StartAt DATETIME2(0), EndAt DATETIME2(0),
+                            Rate DECIMAL(10,2), Days INT, Amount DECIMAL(12,2));
 
-        DECLARE @RoomTotal DECIMAL(12,2) = ISNULL(@Rate, 0) * @Days;
+        INSERT INTO @Seg (RoomNo, StartAt, EndAt)
+        SELECT RoomNo, StartAt, EndAt
+        FROM (
+            -- the first room: from admission until the first transfer (or until now)
+            SELECT ISNULL((SELECT TOP (1) FromRoomNo FROM dbo.tblRoomTransfers
+                           WHERE AdmissionID = @AdmissionID ORDER BY TransferDate, TransferID), @CurrentRoomNo) AS RoomNo,
+                   @AdmitDate AS StartAt,
+                   ISNULL((SELECT MIN(TransferDate) FROM dbo.tblRoomTransfers WHERE AdmissionID = @AdmissionID), @Now) AS EndAt
+            UNION ALL
+            -- each room moved into: until the next transfer (or until now)
+            SELECT t.ToRoomNo, t.TransferDate,
+                   ISNULL(LEAD(t.TransferDate) OVER (ORDER BY t.TransferDate, t.TransferID), @Now)
+            FROM   dbo.tblRoomTransfers t
+            WHERE  t.AdmissionID = @AdmissionID
+        ) s;
+
+        UPDATE sg
+        SET    Rate = ISNULL(r.Rate, 0),
+               Days = CASE WHEN sg.EndAt <= sg.StartAt THEN 1
+                           ELSE (DATEDIFF(HOUR, sg.StartAt, sg.EndAt) + 23) / 24 END
+        FROM   @Seg sg LEFT JOIN dbo.tblRooms r ON r.RoomNo = sg.RoomNo;
+
+        UPDATE @Seg SET Days = 1 WHERE Days < 1;
+        UPDATE @Seg SET Amount = Rate * Days;
+
+        DECLARE @RoomTotal DECIMAL(12,2) = ISNULL((SELECT SUM(Amount) FROM @Seg), 0);
         DECLARE @SvcTotal  DECIMAL(12,2) = ISNULL((SELECT SUM(LineTotal) FROM dbo.tblAdmissionCharges
                                                    WHERE AdmissionID = @AdmissionID AND IsVoided = 0), 0);
 
@@ -36,7 +61,9 @@ BEGIN
         DECLARE @BillID INT = CAST(SCOPE_IDENTITY() AS INT);
 
         INSERT INTO dbo.tblBillItems (BillID, ItemType, Description, Quantity, UnitPrice, Amount)
-        VALUES (@BillID, N'Room', N'Room ' + ISNULL(@RoomNo, N'?') + N' (per day)', @Days, ISNULL(@Rate, 0), @RoomTotal);
+        SELECT @BillID, N'Room', N'Room ' + ISNULL(RoomNo, N'?') + N' (per day)', Days, Rate, Amount
+        FROM   @Seg
+        ORDER BY StartAt;
 
         INSERT INTO dbo.tblBillItems (BillID, ItemType, Description, Quantity, UnitPrice, Amount)
         SELECT @BillID, N'Service', Description, Quantity, UnitPrice, LineTotal

@@ -11,7 +11,7 @@ public class ChargeService : ServiceBase
     public ChargeService(string connectionString) : base(connectionString) { }
 
     /// <summary>Adds a service to an admission. Returns the new ChargeID.</summary>
-    public int Add(int admissionId, int serviceId, int quantity)
+    public int Add(int admissionId, int serviceId, int quantity, int? nurseId = null)
     {
         if (admissionId <= 0)
             throw new ValidationException("Select an admission first.", "Admission");
@@ -34,7 +34,8 @@ public class ChargeService : ServiceBase
                 P("@AdmissionID", admissionId),
                 P("@ServiceID", serviceId),
                 P("@Quantity", quantity),
-                P("@ChargedBy", CurrentUser.EmailOrSystem));
+                P("@ChargedBy", CurrentUser.EmailOrSystem),
+                P("@NurseID", nurseId));
             return id == null ? 0 : Convert.ToInt32(id);
         });
     }
